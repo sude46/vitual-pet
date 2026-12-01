@@ -1,0 +1,34 @@
+package com.petdiary.service;
+
+import com.petdiary.entity.Pet;
+
+import java.util.List;
+
+public interface PetService {
+
+    int MAX_PETS = 3;
+
+    List<Pet> myPets(Long userId);
+
+    Pet adopt(Long userId, Long speciesId, String nickname);
+
+    Pet getForOwner(Long petId, Long userId);
+
+    Pet get(Long petId);
+
+    void feed(Long petId, Long userId);
+
+    void play(Long petId, Long userId);
+
+    void useItem(Long petId, Long userId, Long itemId);
+
+    void togglePublic(Long petId, Long userId);
+
+    List<Pet> listAll();
+
+    List<Pet> listPublic();
+
+    void delete(Long petId);
+
+    long count();
+}

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petdiary.mapper.PetSpeciesMapper">
+
+    <resultMap id="BaseMap" type="PetSpecies">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="description" column="description"/>
+        <result property="initHunger" column="init_hunger"/>
+        <result property="initMood" column="init_mood"/>
+        <result property="initHealth" column="init_health"/>
+        <result property="imagePath" column="image_path"/>
+        <result property="enabled" column="enabled"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="findEnabled" resultMap="BaseMap">
+        SELECT * FROM pet_species WHERE enabled = 1 ORDER BY id
+    </select>
+
+    <select id="findAll" resultMap="BaseMap">
+        SELECT * FROM pet_species ORDER BY id
+    </select>
+
+    <select id="findById" resultMap="BaseMap">
+        SELECT * FROM pet_species WHERE id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO pet_species (name, description, init_hunger, init_mood, init_health, image_path, enabled)
+        VALUES (#{name}, #{description}, #{initHunger}, #{initMood}, #{initHealth}, #{imagePath}, #{enabled})
+    </insert>
+
+    <update id="update">
+        UPDATE pet_species
+        SET name = #{name},
+            description = #{description},
+            init_hunger = #{initHunger},
+            init_mood = #{initMood},
+            init_health = #{initHealth}
+        <if test="imagePath != null and imagePath != ''">
+            , image_path = #{imagePath}
+        </if>
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateEnabled">
+        UPDATE pet_species SET enabled = #{enabled} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM pet_species WHERE id = #{id}
+    </delete>
+</mapper>

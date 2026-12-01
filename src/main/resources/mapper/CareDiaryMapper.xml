@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petdiary.mapper.CareDiaryMapper">
+
+    <resultMap id="JoinedMap" type="CareDiary">
+        <id property="id" column="id"/>
+        <result property="petId" column="pet_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="actionType" column="action_type"/>
+        <result property="itemId" column="item_id"/>
+        <result property="changeSummary" column="change_summary"/>
+        <result property="remark" column="remark"/>
+        <result property="createTime" column="create_time"/>
+        <result property="petName" column="pet_name"/>
+        <result property="itemName" column="item_name"/>
+    </resultMap>
+
+    <sql id="JoinSql">
+        SELECT c.id, c.pet_id, c.user_id, c.action_type, c.item_id, c.change_summary,
+               c.remark, c.create_time,
+               p.nickname AS pet_name, i.name AS item_name
+        FROM care_diary c
+        LEFT JOIN pet p ON c.pet_id = p.id
+        LEFT JOIN item i ON c.item_id = i.id
+    </sql>
+
+    <select id="findByPet" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        WHERE c.pet_id = #{petId}
+        ORDER BY c.create_time DESC, c.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="findByPetBetween" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        WHERE c.pet_id = #{petId}
+          AND c.create_time &gt;= #{start}
+          AND c.create_time &lt; #{end}
+        ORDER BY c.create_time DESC, c.id DESC
+    </select>
+
+    <select id="countByPet" resultType="long">
+        SELECT COUNT(*) FROM care_diary WHERE pet_id = #{petId}
+    </select>
+
+    <select id="findLatestByPet" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        WHERE c.pet_id = #{petId}
+        ORDER BY c.create_time DESC, c.id DESC
+        LIMIT 1
+    </select>
+
+    <select id="findById" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        WHERE c.id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        ORDER BY c.create_time DESC, c.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM care_diary
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO care_diary (pet_id, user_id, action_type, item_id, change_summary, remark)
+        VALUES (#{petId}, #{userId}, #{actionType}, #{itemId}, #{changeSummary}, #{remark})
+    </insert>
+
+    <update id="updateRemark">
+        UPDATE care_diary SET remark = #{remark} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM care_diary WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteByPet">
+        DELETE FROM care_diary WHERE pet_id = #{petId}
+    </delete>
+</mapper>

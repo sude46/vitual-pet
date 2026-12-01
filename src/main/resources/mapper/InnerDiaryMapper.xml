@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petdiary.mapper.InnerDiaryMapper">
+
+    <resultMap id="JoinedMap" type="InnerDiary">
+        <id property="id" column="id"/>
+        <result property="petId" column="pet_id"/>
+        <result property="ruleTag" column="rule_tag"/>
+        <result property="content" column="content"/>
+        <result property="createTime" column="create_time"/>
+        <result property="petName" column="pet_name"/>
+    </resultMap>
+
+    <sql id="JoinSql">
+        SELECT d.id, d.pet_id, d.rule_tag, d.content, d.create_time,
+               p.nickname AS pet_name
+        FROM inner_diary d
+        LEFT JOIN pet p ON d.pet_id = p.id
+    </sql>
+
+    <select id="findByPet" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        WHERE d.pet_id = #{petId}
+        ORDER BY d.create_time DESC, d.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countByPet" resultType="long">
+        SELECT COUNT(*) FROM inner_diary WHERE pet_id = #{petId}
+    </select>
+
+    <select id="findLatestByPet" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        WHERE d.pet_id = #{petId}
+        ORDER BY d.create_time DESC, d.id DESC
+        LIMIT 1
+    </select>
+
+    <select id="findAll" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        ORDER BY d.create_time DESC, d.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM inner_diary
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO inner_diary (pet_id, rule_tag, content)
+        VALUES (#{petId}, #{ruleTag}, #{content})
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM inner_diary WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteByPet">
+        DELETE FROM inner_diary WHERE pet_id = #{petId}
+    </delete>
+</mapper>

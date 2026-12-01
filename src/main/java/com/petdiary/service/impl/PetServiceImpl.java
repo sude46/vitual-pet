@@ -1,0 +1,228 @@
+package com.petdiary.service.impl;
+
+import com.petdiary.entity.CareDiary;
+import com.petdiary.entity.Item;
+import com.petdiary.entity.Pet;
+import com.petdiary.entity.PetSpecies;
+import com.petdiary.entity.UserItem;
+import com.petdiary.exception.BizException;
+import com.petdiary.mapper.CareDiaryMapper;
+import com.petdiary.mapper.InnerDiaryMapper;
+import com.petdiary.mapper.ItemMapper;
+import com.petdiary.mapper.OwnerJournalMapper;
+import com.petdiary.mapper.PetMapper;
+import com.petdiary.mapper.PetSpeciesMapper;
+import com.petdiary.mapper.UserItemMapper;
+import com.petdiary.service.HandbookService;
+import com.petdiary.service.PetService;
+import com.petdiary.util.StatusUtil;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+public class PetServiceImpl implements PetService {
+
+    private final PetMapper petMapper;
+    private final PetSpeciesMapper speciesMapper;
+    private final ItemMapper itemMapper;
+    private final UserItemMapper userItemMapper;
+    private final CareDiaryMapper careDiaryMapper;
+    private final InnerDiaryMapper innerDiaryMapper;
+    private final OwnerJournalMapper ownerJournalMapper;
+    private final HandbookService handbookService;
+
+    public PetServiceImpl(PetMapper petMapper, PetSpeciesMapper speciesMapper, ItemMapper itemMapper,
+                          UserItemMapper userItemMapper, CareDiaryMapper careDiaryMapper,
+                          InnerDiaryMapper innerDiaryMapper, OwnerJournalMapper ownerJournalMapper,
+                          HandbookService handbookService) {
+        this.petMapper = petMapper;
+        this.speciesMapper = speciesMapper;
+        this.itemMapper = itemMapper;
+        this.userItemMapper = userItemMapper;
+        this.careDiaryMapper = careDiaryMapper;
+        this.innerDiaryMapper = innerDiaryMapper;
+        this.ownerJournalMapper = ownerJournalMapper;
+        this.handbookService = handbookService;
+    }
+
+    @Override
+    public List<Pet> myPets(Long userId) {
+        return petMapper.findByOwner(userId);
+    }
+
+    @Override
+    @Transactional
+    public Pet adopt(Long userId, Long speciesId, String nickname) {
+        if (petMapper.countByOwner(userId) >= MAX_PETS) {
+            throw new BizException("每人最多领养 " + MAX_PETS + " 只宠物");
+        }
+        PetSpecies species = speciesMapper.findById(speciesId);
+        if (species == null || species.getEnabled() == null || species.getEnabled() != 1) {
+            throw new BizException("该宠物种类不存在或已停用");
+        }
+        String name = nickname == null || nickname.isBlank() ? species.getName() : nickname.trim();
+        if (name.length() > 20) {
+            throw new BizException("宠物昵称不能超过 20 个字符");
+        }
+        LocalDateTime now = LocalDateTime.now();
+        Pet pet = new Pet();
+        pet.setOwnerId(userId);
+        pet.setSpeciesId(speciesId);
+        pet.setNickname(name);
+        pet.setHunger(species.getInitHunger());
+        pet.setMood(species.getInitMood());
+        pet.setHealth(species.getInitHealth());
+        pet.setStatus(StatusUtil.derive(species.getInitHunger(), species.getInitMood(), species.getInitHealth()));
+        pet.setLastInteractTime(now);
+        pet.setLastSettleTime(now);
+        pet.setIsPublic(0);
+        petMapper.insert(pet);
+
+        CareDiary diary = new CareDiary();
+        diary.setPetId(pet.getId());
+        diary.setUserId(userId);
+        diary.setActionType("ADOPT");
+        diary.setChangeSummary("领养了" + species.getName() + "，初始属性 "
+                + species.getInitHunger() + "/" + species.getInitMood() + "/" + species.getInitHealth());
+        diary.setRemark(null);
+        careDiaryMapper.insert(diary);
+
+        handbookService.record(userId, "SPECIES", String.valueOf(speciesId));
+        handbookService.record(userId, "STATUS", pet.getStatus());
+        return pet;
+    }
+
+    @Override
+    public Pet getForOwner(Long petId, Long userId) {
+        Pet pet = petMapper.findById(petId);
+        if (pet == null) {
+            throw new BizException("宠物不存在");
+        }
+        if (!pet.getOwnerId().equals(userId)) {
+            throw new BizException("无权操作他人的宠物");
+        }
+        return pet;
+    }
+
+    @Override
+    public Pet get(Long petId) {
+        Pet pet = petMapper.findById(petId);
+        if (pet == null) {
+            throw new BizException("宠物不存在");
+        }
+        return pet;
+    }
+
+    @Override
+    @Transactional
+    public void feed(Long petId, Long userId) {
+        Pet pet = getForOwner(petId, userId);
+        String summary = applyChange(pet, 15, 2, 5);
+        afterInteract(pet);
+        saveCareDiary(pet, userId, "FEED", null, summary, null);
+    }
+
+    @Override
+    @Transactional
+    public void play(Long petId, Long userId) {
+        Pet pet = getForOwner(petId, userId);
+        String summary = applyChange(pet, -5, 15, -2);
+        afterInteract(pet);
+        saveCareDiary(pet, userId, "PLAY", null, summary, null);
+    }
+
+    @Override
+    @Transactional
+    public void useItem(Long petId, Long userId, Long itemId) {
+        Pet pet = getForOwner(petId, userId);
+        Item item = itemMapper.findById(itemId);
+        if (item == null || item.getOnShelf() == null || item.getOnShelf() != 1) {
+            throw new BizException("该道具不存在或已下架");
+        }
+        UserItem owned = userItemMapper.findOne(userId, itemId);
+        if (owned == null || owned.getQuantity() == null || owned.getQuantity() < 1) {
+            throw new BizException("你没有该道具了");
+        }
+        int affected = userItemMapper.decrease(userId, itemId, 1);
+        if (affected != 1) {
+            throw new BizException("道具数量不足");
+        }
+        String summary = applyChange(pet, item.getHungerDelta(), item.getMoodDelta(), item.getHealthDelta());
+        afterInteract(pet);
+        saveCareDiary(pet, userId, "ITEM", itemId, item.getName() + "：" + summary, null);
+        handbookService.record(userId, "ITEM", String.valueOf(itemId));
+    }
+
+    /** 应用属性变化并返回变化摘要 */
+    private String applyChange(Pet pet, int hungerDelta, int moodDelta, int healthDelta) {
+        int beforeHunger = pet.getHunger();
+        int beforeMood = pet.getMood();
+        int beforeHealth = pet.getHealth();
+        pet.setHunger(StatusUtil.clamp(beforeHunger + hungerDelta));
+        pet.setMood(StatusUtil.clamp(beforeMood + moodDelta));
+        pet.setHealth(StatusUtil.clamp(beforeHealth + healthDelta));
+        int dh = pet.getHunger() - beforeHunger;
+        int dm = pet.getMood() - beforeMood;
+        int dsh = pet.getHealth() - beforeHealth;
+        return "饥饿 " + signed(dh) + "，心情 " + signed(dm) + "，健康 " + signed(dsh);
+    }
+
+    private String signed(int value) {
+        return value >= 0 ? "+" + value : String.valueOf(value);
+    }
+
+    private void afterInteract(Pet pet) {
+        pet.setStatus(StatusUtil.derive(pet.getHunger(), pet.getMood(), pet.getHealth()));
+        pet.setLastInteractTime(LocalDateTime.now());
+        if (pet.getLastSettleTime() == null) {
+            pet.setLastSettleTime(LocalDateTime.now());
+        }
+        petMapper.updateAttributes(pet);
+        handbookService.record(pet.getOwnerId(), "STATUS", pet.getStatus());
+    }
+
+    private void saveCareDiary(Pet pet, Long userId, String actionType, Long itemId,
+                               String summary, String remark) {
+        CareDiary diary = new CareDiary();
+        diary.setPetId(pet.getId());
+        diary.setUserId(userId);
+        diary.setActionType(actionType);
+        diary.setItemId(itemId);
+        diary.setChangeSummary(summary);
+        diary.setRemark(remark);
+        careDiaryMapper.insert(diary);
+    }
+
+    @Override
+    public void togglePublic(Long petId, Long userId) {
+        Pet pet = getForOwner(petId, userId);
+        petMapper.updatePublic(petId, pet.getIsPublic() != null && pet.getIsPublic() == 1 ? 0 : 1);
+    }
+
+    @Override
+    public List<Pet> listAll() {
+        return petMapper.findAllWithOwner();
+    }
+
+    @Override
+    public List<Pet> listPublic() {
+        return petMapper.findPublic();
+    }
+
+    @Override
+    @Transactional
+    public void delete(Long petId) {
+        careDiaryMapper.deleteByPet(petId);
+        innerDiaryMapper.deleteByPet(petId);
+        ownerJournalMapper.deleteByPet(petId);
+        petMapper.deleteById(petId);
+    }
+
+    @Override
+    public long count() {
+        return petMapper.count();
+    }
+}

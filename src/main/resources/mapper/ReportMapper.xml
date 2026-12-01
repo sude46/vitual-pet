@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petdiary.mapper.ReportMapper">
+
+    <resultMap id="JoinedMap" type="Report">
+        <id property="id" column="id"/>
+        <result property="reporterId" column="reporter_id"/>
+        <result property="targetType" column="target_type"/>
+        <result property="targetId" column="target_id"/>
+        <result property="reason" column="reason"/>
+        <result property="status" column="status"/>
+        <result property="adminNote" column="admin_note"/>
+        <result property="createTime" column="create_time"/>
+        <result property="handleTime" column="handle_time"/>
+        <result property="reporterName" column="reporter_name"/>
+        <result property="targetTitle" column="target_title"/>
+    </resultMap>
+
+    <sql id="JoinSql">
+        SELECT r.id, r.reporter_id, r.target_type, r.target_id, r.reason, r.status,
+               r.admin_note, r.create_time, r.handle_time,
+               u.nickname AS reporter_name,
+               CASE r.target_type
+                   WHEN 'JOURNAL' THEN (SELECT j.title FROM owner_journal j WHERE j.id = r.target_id)
+                   WHEN 'PET' THEN (SELECT p.nickname FROM pet p WHERE p.id = r.target_id)
+                   ELSE NULL
+               END AS target_title
+        FROM report r
+        LEFT JOIN `user` u ON r.reporter_id = u.id
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO report (reporter_id, target_type, target_id, reason, status)
+        VALUES (#{reporterId}, #{targetType}, #{targetId}, #{reason}, 'PENDING')
+    </insert>
+
+    <select id="findById" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        WHERE r.id = #{id}
+    </select>
+
+    <select id="findPage" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        <where>
+            <if test="status != null and status != ''">
+                r.status = #{status}
+            </if>
+        </where>
+        ORDER BY r.create_time DESC, r.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countByStatus" resultType="long">
+        SELECT COUNT(*) FROM report WHERE status = #{status}
+    </select>
+
+    <update id="handle">
+        UPDATE report
+        SET status = 'HANDLED',
+            admin_note = #{adminNote},
+            handle_time = NOW()
+        WHERE id = #{id}
+    </update>
+</mapper>

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petdiary.mapper.OwnerJournalMapper">
+
+    <resultMap id="JoinedMap" type="OwnerJournal">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="petId" column="pet_id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="isPublic" column="is_public"/>
+        <result property="auditStatus" column="audit_status"/>
+        <result property="rejectReason" column="reject_reason"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="petName" column="pet_name"/>
+        <result property="authorName" column="author_name"/>
+    </resultMap>
+
+    <sql id="JoinSql">
+        SELECT j.id, j.user_id, j.pet_id, j.title, j.content, j.is_public,
+               j.audit_status, j.reject_reason, j.create_time, j.update_time,
+               p.nickname AS pet_name, u.nickname AS author_name
+        FROM owner_journal j
+        LEFT JOIN pet p ON j.pet_id = p.id
+        LEFT JOIN `user` u ON j.user_id = u.id
+    </sql>
+
+    <select id="findByUser" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        WHERE j.user_id = #{userId}
+        ORDER BY j.update_time DESC, j.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countByUser" resultType="long">
+        SELECT COUNT(*) FROM owner_journal WHERE user_id = #{userId}
+    </select>
+
+    <select id="findByUserAndPet" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        WHERE j.user_id = #{userId} AND j.pet_id = #{petId}
+        ORDER BY j.update_time DESC, j.id DESC
+    </select>
+
+    <select id="findById" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        WHERE j.id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO owner_journal (user_id, pet_id, title, content, is_public, audit_status, reject_reason)
+        VALUES (#{userId}, #{petId}, #{title}, #{content}, #{isPublic}, #{auditStatus}, #{rejectReason})
+    </insert>
+
+    <update id="update">
+        UPDATE owner_journal
+        SET title = #{title},
+            content = #{content},
+            is_public = #{isPublic},
+            audit_status = #{auditStatus},
+            reject_reason = #{rejectReason}
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM owner_journal WHERE id = #{id}
+    </delete>
+
+    <select id="findApprovedPublic" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        WHERE j.is_public = 1 AND j.audit_status = 'APPROVED'
+        ORDER BY j.update_time DESC, j.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countApprovedPublic" resultType="long">
+        SELECT COUNT(*) FROM owner_journal WHERE is_public = 1 AND audit_status = 'APPROVED'
+    </select>
+
+    <select id="findForAudit" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        <where>
+            <if test="status != null and status != ''">
+                j.audit_status = #{status}
+            </if>
+        </where>
+        ORDER BY j.create_time DESC, j.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countByAuditStatus" resultType="long">
+        SELECT COUNT(*) FROM owner_journal WHERE audit_status = #{status}
+    </select>
+
+    <update id="updateAudit">
+        UPDATE owner_journal
+        SET audit_status = #{auditStatus},
+            reject_reason = #{rejectReason}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteByPet">
+        DELETE FROM owner_journal WHERE pet_id = #{petId}
+    </delete>
+</mapper>

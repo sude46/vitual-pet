@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petdiary.mapper.ItemMapper">
+
+    <resultMap id="BaseMap" type="Item">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="description" column="description"/>
+        <result property="hungerDelta" column="hunger_delta"/>
+        <result property="moodDelta" column="mood_delta"/>
+        <result property="healthDelta" column="health_delta"/>
+        <result property="imagePath" column="image_path"/>
+        <result property="onShelf" column="on_shelf"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="findOnShelf" resultMap="BaseMap">
+        SELECT * FROM item WHERE on_shelf = 1 ORDER BY id
+    </select>
+
+    <select id="findAll" resultMap="BaseMap">
+        SELECT * FROM item ORDER BY id
+    </select>
+
+    <select id="findById" resultMap="BaseMap">
+        SELECT * FROM item WHERE id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO item (name, description, hunger_delta, mood_delta, health_delta, image_path, on_shelf)
+        VALUES (#{name}, #{description}, #{hungerDelta}, #{moodDelta}, #{healthDelta}, #{imagePath}, #{onShelf})
+    </insert>
+
+    <update id="update">
+        UPDATE item
+        SET name = #{name},
+            description = #{description},
+            hunger_delta = #{hungerDelta},
+            mood_delta = #{moodDelta},
+            health_delta = #{healthDelta}
+        <if test="imagePath != null and imagePath != ''">
+            , image_path = #{imagePath}
+        </if>
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateOnShelf">
+        UPDATE item SET on_shelf = #{onShelf} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM item WHERE id = #{id}
+    </delete>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM item
+    </select>
+</mapper>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petdiary.mapper.UserItemMapper">
+
+    <resultMap id="JoinedMap" type="UserItem">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="itemId" column="item_id"/>
+        <result property="quantity" column="quantity"/>
+        <result property="itemName" column="item_name"/>
+        <result property="description" column="description"/>
+        <result property="imagePath" column="image_path"/>
+        <result property="hungerDelta" column="hunger_delta"/>
+        <result property="moodDelta" column="mood_delta"/>
+        <result property="healthDelta" column="health_delta"/>
+    </resultMap>
+
+    <select id="findByUser" resultMap="JoinedMap">
+        SELECT ui.id, ui.user_id, ui.item_id, ui.quantity,
+               i.name AS item_name, i.description, i.image_path,
+               i.hunger_delta, i.mood_delta, i.health_delta
+        FROM user_item ui
+        JOIN item i ON ui.item_id = i.id
+        WHERE ui.user_id = #{userId} AND i.on_shelf = 1 AND ui.quantity > 0
+        ORDER BY i.id
+    </select>
+
+    <select id="findOne" resultMap="JoinedMap">
+        SELECT * FROM user_item WHERE user_id = #{userId} AND item_id = #{itemId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user_item (user_id, item_id, quantity)
+        VALUES (#{userId}, #{itemId}, #{quantity})
+    </insert>
+
+    <update id="increase">
+        UPDATE user_item SET quantity = quantity + #{delta}
+        WHERE user_id = #{userId} AND item_id = #{itemId}
+    </update>
+
+    <update id="decrease">
+        UPDATE user_item SET quantity = quantity - #{delta}
+        WHERE user_id = #{userId} AND item_id = #{itemId} AND quantity &gt;= #{delta}
+    </update>
+
+    <delete id="deleteByItem">
+        DELETE FROM user_item WHERE item_id = #{itemId}
+    </delete>
+</mapper>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petdiary.mapper.PetMapper">
+
+    <resultMap id="JoinedMap" type="Pet">
+        <id property="id" column="id"/>
+        <result property="ownerId" column="owner_id"/>
+        <result property="speciesId" column="species_id"/>
+        <result property="nickname" column="nickname"/>
+        <result property="hunger" column="hunger"/>
+        <result property="mood" column="mood"/>
+        <result property="health" column="health"/>
+        <result property="status" column="status"/>
+        <result property="lastInteractTime" column="last_interact_time"/>
+        <result property="lastSettleTime" column="last_settle_time"/>
+        <result property="createTime" column="create_time"/>
+        <result property="isPublic" column="is_public"/>
+        <result property="ownerName" column="owner_name"/>
+        <result property="speciesName" column="species_name"/>
+        <result property="speciesImage" column="species_image"/>
+    </resultMap>
+
+    <sql id="JoinSql">
+        SELECT p.id, p.owner_id, p.species_id, p.nickname, p.hunger, p.mood, p.health,
+               p.status, p.last_interact_time, p.last_settle_time, p.create_time, p.is_public,
+               u.nickname AS owner_name, s.name AS species_name, s.image_path AS species_image
+        FROM pet p
+        LEFT JOIN `user` u ON p.owner_id = u.id
+        LEFT JOIN pet_species s ON p.species_id = s.id
+    </sql>
+
+    <select id="findByOwner" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        WHERE p.owner_id = #{ownerId} ORDER BY p.id DESC
+    </select>
+
+    <select id="findById" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        WHERE p.id = #{id}
+    </select>
+
+    <select id="findPublic" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        WHERE p.is_public = 1 ORDER BY p.id DESC
+    </select>
+
+    <select id="findAllWithOwner" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        ORDER BY p.id DESC
+    </select>
+
+    <select id="findAllForSettle" resultMap="JoinedMap">
+        SELECT * FROM pet
+    </select>
+
+    <select id="countByOwner" resultType="long">
+        SELECT COUNT(*) FROM pet WHERE owner_id = #{ownerId}
+    </select>
+
+    <select id="countBySpecies" resultType="long">
+        SELECT COUNT(*) FROM pet WHERE species_id = #{speciesId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO pet (owner_id, species_id, nickname, hunger, mood, health, status,
+                         last_interact_time, last_settle_time, is_public)
+        VALUES (#{ownerId}, #{speciesId}, #{nickname}, #{hunger}, #{mood}, #{health}, #{status},
+                #{lastInteractTime}, #{lastSettleTime}, #{isPublic})
+    </insert>
+
+    <update id="updateAttributes">
+        UPDATE pet
+        SET hunger = #{hunger},
+            mood = #{mood},
+            health = #{health},
+            status = #{status},
+            last_interact_time = #{lastInteractTime},
+            last_settle_time = #{lastSettleTime}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE pet SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <update id="updatePublic">
+        UPDATE pet SET is_public = #{isPublic} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM pet WHERE id = #{id}
+    </delete>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM pet
+    </select>
+</mapper>

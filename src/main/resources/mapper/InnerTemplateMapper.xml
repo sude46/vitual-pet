@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petdiary.mapper.InnerTemplateMapper">
+
+    <resultMap id="BaseMap" type="InnerTemplate">
+        <id property="id" column="id"/>
+        <result property="ruleTag" column="rule_tag"/>
+        <result property="content" column="content"/>
+        <result property="enabled" column="enabled"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="findEnabledByTag" resultMap="BaseMap">
+        SELECT * FROM inner_template WHERE rule_tag = #{ruleTag} AND enabled = 1
+    </select>
+
+    <select id="findAll" resultMap="BaseMap">
+        SELECT * FROM inner_template ORDER BY rule_tag, id
+    </select>
+</mapper>
