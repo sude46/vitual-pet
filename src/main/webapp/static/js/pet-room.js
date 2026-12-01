@@ -7,7 +7,7 @@
 
     var SPECIES = {
         cat: {body: 0xf2a35c, belly: 0xffe9cf, ear: 'triangle', tail: 'long', muzzle: 0xfff1e0},
-        dog: {body: 0xdbe8fb, belly: 0xf7fbff, ear: 'floppy', tail: 'stub', muzzle: 0xffffff},
+        dog: {body: 0xc9dcf6, belly: 0xf7fbff, ear: 'floppy', tail: 'stub', muzzle: 0xffffff},
         rabbit: {body: 0xffe0ea, belly: 0xfff5f8, ear: 'long', tail: 'fluffy', muzzle: 0xffffff},
         fox: {body: 0xf2793d, belly: 0xfff4ea, ear: 'triangle', tail: 'bushy', muzzle: 0xfff4ea},
         penguin: {body: 0x38445c, belly: 0xf4f7ff, ear: 'none', tail: 'none', beak: 0xf2a154, flipper: true},
@@ -55,12 +55,12 @@
 
     function buildRoom(showcase) {
         var room = new THREE.Group();
-        var floor = mesh(new THREE.BoxGeometry(6, 0.2, 4.6), mat(0xf2e2cc, {roughness: 0.95}), false);
+        var floor = mesh(new THREE.BoxGeometry(6, 0.2, 4.6), mat(0xdec49e, {roughness: 0.95}), false);
         floor.position.y = -0.1;
         floor.receiveShadow = true;
         room.add(floor);
 
-        var wall = mesh(new THREE.PlaneGeometry(6, 3), mat(0xf8f1e8, {roughness: 1}), false);
+        var wall = mesh(new THREE.PlaneGeometry(6, 3), mat(0xead9c2, {roughness: 1}), false);
         wall.position.set(0, 1.5, -2.3);
         wall.receiveShadow = true;
         room.add(wall);
@@ -70,7 +70,7 @@
         room.add(board);
 
         // 窗户
-        var sky = mesh(new THREE.PlaneGeometry(1.15, 0.85), mat(0xbfe3ff, {roughness: 1}), false);
+        var sky = mesh(new THREE.PlaneGeometry(1.15, 0.85), mat(0x9fd0ff, {roughness: 1}), false);
         sky.position.set(-1.45, 1.72, -2.285);
         room.add(sky);
         var frameMat = mat(0xffffff);
@@ -94,21 +94,21 @@
         room.add(frame, art);
 
         // 地毯
-        var rug = mesh(new THREE.CircleGeometry(1.22, 48), mat(0xffe1e8, {roughness: 1}), false);
+        var rug = mesh(new THREE.CircleGeometry(1.22, 48), mat(0xffb3c8, {roughness: 1}), false);
         rug.rotation.x = -Math.PI / 2;
         rug.position.set(0.1, 0.011, 0.15);
         rug.receiveShadow = true;
         room.add(rug);
 
         // 宠物床
-        var bedBase = mesh(new THREE.CylinderGeometry(0.56, 0.5, 0.18, 32), mat(0xf7b8c8));
+        var bedBase = mesh(new THREE.CylinderGeometry(0.56, 0.5, 0.18, 32), mat(0xf29bb4));
         bedBase.position.set(-1.72, 0.09, -1.12);
         var cushion = mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.1, 32), mat(0xfff4f7), false);
         cushion.position.set(-1.72, 0.18, -1.12);
         room.add(bedBase, cushion);
 
         // 食盆
-        var bowl = mesh(new THREE.CylinderGeometry(0.24, 0.19, 0.14, 24), mat(0x8fb0f2));
+        var bowl = mesh(new THREE.CylinderGeometry(0.24, 0.19, 0.14, 24), mat(0x7fa3ef));
         bowl.position.set(1.55, 0.07, 0.85);
         var food = mesh(new THREE.SphereGeometry(0.16, 16, 12), mat(0xffcf8a), false);
         food.position.set(1.55, 0.17, 0.85);
@@ -116,17 +116,15 @@
         room.add(bowl, food);
 
         // 绿植
-        var pot = mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.26, 20), mat(0xd9a066));
+        var pot = mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.26, 20), mat(0xc98b52));
         pot.position.set(1.95, 0.13, -1.62);
-        var leaf1 = mesh(new THREE.SphereGeometry(0.28, 20, 16), mat(0x86c78a));
+        var leaf1 = mesh(new THREE.SphereGeometry(0.28, 20, 16), mat(0x6fbb78));
         leaf1.position.set(1.95, 0.52, -1.62);
-        var leaf2 = mesh(new THREE.SphereGeometry(0.19, 16, 12), mat(0x9ad39d));
+        var leaf2 = mesh(new THREE.SphereGeometry(0.19, 16, 12), mat(0x86ca8f));
         leaf2.position.set(1.72, 0.64, -1.55);
         room.add(pot, leaf1, leaf2);
 
-        if (showcase) {
-            room.scale.set(1.08, 1.08, 1.08);
-        }
+        room.scale.set(0.9, 0.9, 0.9);
         return room;
     }
 
@@ -157,9 +155,9 @@
         // 眼睛
         var eyes = [];
         [-0.145, 0.145].forEach(function (x) {
-            var eye = mesh(new THREE.SphereGeometry(0.052, 16, 12), darkMat, false);
-            eye.position.set(x, headY + 0.05, 0.34);
-            eye.scale.z = 0.6;
+            var eye = mesh(new THREE.SphereGeometry(0.06, 16, 12), darkMat, false);
+            eye.position.set(x, headY + 0.05, 0.345);
+            eye.scale.z = 0.55;
             group.add(eye);
             eyes.push(eye);
             var dot = mesh(new THREE.SphereGeometry(0.016, 10, 8), mat(0xffffff, {roughness: 0.3}), false);
@@ -211,7 +209,7 @@
             });
         } else if (cfg.ear === 'floppy') {
             earPairs.forEach(function (dir) {
-                var ear = mesh(new THREE.SphereGeometry(0.13, 18, 14), mat(0xbcd0ec));
+                var ear = mesh(new THREE.SphereGeometry(0.13, 18, 14), mat(0xa9c4e8));
                 ear.position.set(dir * 0.3, headY + 0.12, 0);
                 ear.scale.set(0.62, 1.5, 0.5);
                 ear.rotation.z = dir * 0.35;
@@ -354,22 +352,24 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, showcase ? 1.6 : 2));
         renderer.setSize(width, height);
         renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 0.95;
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         el.appendChild(renderer.domElement);
 
         var scene = new THREE.Scene();
-        var camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 60);
+        var camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 80);
         if (showcase) {
-            camera.position.set(0, 2.05, 4.7);
+            camera.position.set(0, 2.5, 6.0);
             camera.lookAt(0, 0.85, 0);
         } else {
-            camera.position.set(0, 2.35, 5.2);
+            camera.position.set(0, 2.8, 6.6);
             camera.lookAt(0, 0.85, 0);
         }
 
-        scene.add(new THREE.HemisphereLight(0xffffff, 0xdfe8ff, 0.95));
-        var dirLight = new THREE.DirectionalLight(0xfff2d9, 1.0);
+        scene.add(new THREE.HemisphereLight(0xffffff, 0xcdd8ee, 0.5));
+        var dirLight = new THREE.DirectionalLight(0xfff0d8, 0.9);
         dirLight.position.set(3, 6, 4.5);
         dirLight.castShadow = true;
         dirLight.shadow.mapSize.width = 1024;
@@ -382,7 +382,7 @@
         dirLight.shadow.camera.far = 20;
         dirLight.shadow.bias = -0.0015;
         scene.add(dirLight);
-        var fill = new THREE.DirectionalLight(0xdfe8ff, 0.35);
+        var fill = new THREE.DirectionalLight(0xdfe8ff, 0.18);
         fill.position.set(-4, 3, 2);
         scene.add(fill);
 
@@ -394,6 +394,7 @@
         var hungry = status === 'HUNGRY';
         var low = status === 'LOW';
         pet.group.position.set(0, 0, 0.28);
+        pet.group.scale.set(1.08, 1.08, 1.08);
         if (weak) {
             pet.group.rotation.z = -0.1;
         }
