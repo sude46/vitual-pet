@@ -1,19 +1,42 @@
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <section class="hero">
-    <h1>陪一只电子宠物，慢慢长大</h1>
-    <p>领养你的宠物，喂食、玩耍、使用道具，它会随时间变化状态；系统自动记录培养过程，并按它的心情写下只读的内心日记。你也可以写下主人心得，审核通过后分享到广场。</p>
-    <div class="flex">
-        <c:choose>
-            <c:when test="${not empty me}">
-                <a class="btn btn-primary" href="${ctx}/pet/list">进入我的宠物</a>
-                <a class="btn" href="${ctx}/species">去领养一只</a>
-            </c:when>
-            <c:otherwise>
-                <a class="btn btn-primary" href="${ctx}/register">立即注册</a>
-                <a class="btn" href="${ctx}/login">已有账号，登录</a>
-            </c:otherwise>
-        </c:choose>
-        <a class="btn btn-ghost" href="${ctx}/square">逛逛公开广场</a>
+    <div class="hero-inner">
+        <div class="hero-copy">
+            <h1>陪一只电子宠物，慢慢长大</h1>
+            <p>领养你的宠物，喂食、玩耍、使用道具，它会随时间变化状态；系统自动记录培养过程，并按它的心情写下只读的内心日记。你也可以写下主人心得，审核通过后分享到广场。</p>
+            <div class="flex">
+                <c:choose>
+                    <c:when test="${not empty me}">
+                        <a class="btn btn-primary" href="${ctx}/pet/list">进入我的宠物</a>
+                        <a class="btn" href="${ctx}/species">去领养一只</a>
+                    </c:when>
+                    <c:otherwise>
+                        <a class="btn btn-primary" href="${ctx}/register">立即注册</a>
+                        <a class="btn" href="${ctx}/login">已有账号，登录</a>
+                    </c:otherwise>
+                </c:choose>
+                <a class="btn btn-ghost" href="${ctx}/square">逛逛公开广场</a>
+            </div>
+        </div>
+        <div class="hero-scene">
+            <c:set var="heroFallback" value="${ctx}/static/img/species-cat.svg"/>
+            <c:if test="${not empty pets}">
+                <c:set var="heroFallback" value="${ctx}/${pets[0].speciesImage}"/>
+            </c:if>
+            <div class="pet-scene pet-scene-hero"
+                 data-model="${empty pets ? 'cat' : fn:escapeXml(pets[0].speciesModelKey)}"
+                 data-status="${empty pets ? 'NORMAL' : pets[0].status}"
+                 data-mode="showcase"
+                 data-fallback="${heroFallback}"></div>
+            <div class="scene-caption">
+                <c:choose>
+                    <c:when test="${not empty pets}">
+                        <c:out value="${pets[0].nickname}"/> · <c:out value="${pets[0].speciesName}"/>
+                    </c:when>
+                    <c:otherwise>3D 宠物小屋</c:otherwise>
+                </c:choose>
+            </div>
+        </div>
     </div>
 </section>
 
@@ -62,4 +85,6 @@
         </div>
     </div>
 </div>
+<script src="${ctx}/static/js/three.min.js"></script>
+<script src="${ctx}/static/js/pet-room.js"></script>
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>

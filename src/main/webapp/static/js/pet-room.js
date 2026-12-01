@@ -1,0 +1,571 @@
+/**
+ * 宠物小屋 3D 场景（Three.js，本地引入，无需联网）
+ * 用法：给容器加 class="pet-scene"，并设置 data-model / data-status / data-react / data-fallback
+ */
+(function () {
+    'use strict';
+
+    var SPECIES = {
+        cat: {body: 0xf2a35c, belly: 0xffe9cf, ear: 'triangle', tail: 'long', muzzle: 0xfff1e0},
+        dog: {body: 0xdbe8fb, belly: 0xf7fbff, ear: 'floppy', tail: 'stub', muzzle: 0xffffff},
+        rabbit: {body: 0xffe0ea, belly: 0xfff5f8, ear: 'long', tail: 'fluffy', muzzle: 0xffffff},
+        fox: {body: 0xf2793d, belly: 0xfff4ea, ear: 'triangle', tail: 'bushy', muzzle: 0xfff4ea},
+        penguin: {body: 0x38445c, belly: 0xf4f7ff, ear: 'none', tail: 'none', beak: 0xf2a154, flipper: true},
+        hamster: {body: 0xf2b95c, belly: 0xffe9c9, ear: 'tiny', tail: 'stub', cheeks: 0xffd9c0},
+        corgi: {body: 0xf0954a, belly: 0xfff5ec, ear: 'triangle', tail: 'stub', shortLegs: true},
+        panda: {body: 0xf7f9ff, belly: 0xffffff, ear: 'roundBlack', tail: 'stub', patches: true, blackLimbs: true},
+        chinchilla: {body: 0xc9cfdd, belly: 0xeef1f8, ear: 'bigRound', tail: 'fluffy', muzzle: 0xf4f6fb}
+    };
+
+    function hasWebGL() {
+        try {
+            var canvas = document.createElement('canvas');
+            return !!(window.WebGLRenderingContext &&
+                (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')));
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function fallback(el) {
+        var url = el.getAttribute('data-fallback');
+        if (url) {
+            el.innerHTML = '<img class="scene-fallback" src="' + url + '" alt="宠物">';
+        }
+    }
+
+    function mat(color, extra) {
+        var options = {color: color, roughness: 0.72, metalness: 0.02};
+        if (extra) {
+            Object.keys(extra).forEach(function (k) { options[k] = extra[k]; });
+        }
+        return new THREE.MeshStandardMaterial(options);
+    }
+
+    function mesh(geometry, material, castShadow) {
+        var m = new THREE.Mesh(geometry, material);
+        if (castShadow !== false) {
+            m.castShadow = true;
+            m.receiveShadow = true;
+        }
+        return m;
+    }
+
+    /* ---------------- 房间 ---------------- */
+
+    function buildRoom(showcase) {
+        var room = new THREE.Group();
+        var floor = mesh(new THREE.BoxGeometry(6, 0.2, 4.6), mat(0xf2e2cc, {roughness: 0.95}), false);
+        floor.position.y = -0.1;
+        floor.receiveShadow = true;
+        room.add(floor);
+
+        var wall = mesh(new THREE.PlaneGeometry(6, 3), mat(0xf8f1e8, {roughness: 1}), false);
+        wall.position.set(0, 1.5, -2.3);
+        wall.receiveShadow = true;
+        room.add(wall);
+
+        var board = mesh(new THREE.BoxGeometry(6, 0.1, 0.06), mat(0xffffff), false);
+        board.position.set(0, 0.05, -2.27);
+        room.add(board);
+
+        // 窗户
+        var sky = mesh(new THREE.PlaneGeometry(1.15, 0.85), mat(0xbfe3ff, {roughness: 1}), false);
+        sky.position.set(-1.45, 1.72, -2.285);
+        room.add(sky);
+        var frameMat = mat(0xffffff);
+        var frameH1 = mesh(new THREE.BoxGeometry(1.3, 0.07, 0.06), frameMat, false);
+        frameH1.position.set(-1.45, 2.18, -2.27);
+        var frameH2 = frameH1.clone();
+        frameH2.position.y = 1.26;
+        var frameV1 = mesh(new THREE.BoxGeometry(0.07, 1.0, 0.06), frameMat, false);
+        frameV1.position.set(-2.03, 1.72, -2.27);
+        var frameV2 = frameV1.clone();
+        frameV2.position.x = -0.87;
+        var cross = mesh(new THREE.BoxGeometry(0.05, 0.85, 0.05), frameMat, false);
+        cross.position.set(-1.45, 1.72, -2.26);
+        room.add(frameH1, frameH2, frameV1, frameV2, cross);
+
+        // 挂画
+        var frame = mesh(new THREE.BoxGeometry(0.8, 0.58, 0.05), mat(0xffffff), false);
+        frame.position.set(1.35, 1.75, -2.26);
+        var art = mesh(new THREE.PlaneGeometry(0.68, 0.46), mat(0xffd9e3, {roughness: 1}), false);
+        art.position.set(1.35, 1.75, -2.225);
+        room.add(frame, art);
+
+        // 地毯
+        var rug = mesh(new THREE.CircleGeometry(1.22, 48), mat(0xffe1e8, {roughness: 1}), false);
+        rug.rotation.x = -Math.PI / 2;
+        rug.position.set(0.1, 0.011, 0.15);
+        rug.receiveShadow = true;
+        room.add(rug);
+
+        // 宠物床
+        var bedBase = mesh(new THREE.CylinderGeometry(0.56, 0.5, 0.18, 32), mat(0xf7b8c8));
+        bedBase.position.set(-1.72, 0.09, -1.12);
+        var cushion = mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.1, 32), mat(0xfff4f7), false);
+        cushion.position.set(-1.72, 0.18, -1.12);
+        room.add(bedBase, cushion);
+
+        // 食盆
+        var bowl = mesh(new THREE.CylinderGeometry(0.24, 0.19, 0.14, 24), mat(0x8fb0f2));
+        bowl.position.set(1.55, 0.07, 0.85);
+        var food = mesh(new THREE.SphereGeometry(0.16, 16, 12), mat(0xffcf8a), false);
+        food.position.set(1.55, 0.17, 0.85);
+        food.scale.y = 0.55;
+        room.add(bowl, food);
+
+        // 绿植
+        var pot = mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.26, 20), mat(0xd9a066));
+        pot.position.set(1.95, 0.13, -1.62);
+        var leaf1 = mesh(new THREE.SphereGeometry(0.28, 20, 16), mat(0x86c78a));
+        leaf1.position.set(1.95, 0.52, -1.62);
+        var leaf2 = mesh(new THREE.SphereGeometry(0.19, 16, 12), mat(0x9ad39d));
+        leaf2.position.set(1.72, 0.64, -1.55);
+        room.add(pot, leaf1, leaf2);
+
+        if (showcase) {
+            room.scale.set(1.08, 1.08, 1.08);
+        }
+        return room;
+    }
+
+    /* ---------------- 宠物 ---------------- */
+
+    function buildPet(key) {
+        var cfg = SPECIES[key] || SPECIES.cat;
+        var group = new THREE.Group();
+        var bodyMat = mat(cfg.body);
+        var bellyMat = mat(cfg.belly);
+        var darkMat = mat(0x3d2b22, {roughness: 0.5});
+
+        var body = mesh(new THREE.SphereGeometry(0.5, 32, 24), bodyMat);
+        body.position.y = 0.62;
+        body.scale.set(cfg.flipper ? 0.95 : 1, cfg.flipper ? 1.15 : 0.92, 0.95);
+        group.add(body);
+
+        var belly = mesh(new THREE.SphereGeometry(0.36, 28, 20), bellyMat, false);
+        belly.position.set(0, 0.58, 0.28);
+        belly.scale.set(0.86, 0.78, 0.5);
+        group.add(belly);
+
+        var headY = cfg.flipper ? 1.2 : 1.2;
+        var head = mesh(new THREE.SphereGeometry(0.36, 32, 24), bodyMat);
+        head.position.set(0, headY, 0.04);
+        group.add(head);
+
+        // 眼睛
+        var eyes = [];
+        [-0.145, 0.145].forEach(function (x) {
+            var eye = mesh(new THREE.SphereGeometry(0.052, 16, 12), darkMat, false);
+            eye.position.set(x, headY + 0.05, 0.34);
+            eye.scale.z = 0.6;
+            group.add(eye);
+            eyes.push(eye);
+            var dot = mesh(new THREE.SphereGeometry(0.016, 10, 8), mat(0xffffff, {roughness: 0.3}), false);
+            dot.position.set(x + 0.016, headY + 0.07, 0.375);
+            group.add(dot);
+        });
+
+        if (cfg.patches) {
+            [-0.15, 0.15].forEach(function (x) {
+                var patch = mesh(new THREE.SphereGeometry(0.105, 18, 14), mat(0x2f3542), false);
+                patch.position.set(x, headY + 0.04, 0.325);
+                patch.scale.set(1, 1.15, 0.35);
+                patch.rotation.z = x < 0 ? 0.4 : -0.4;
+                group.add(patch);
+            });
+        }
+
+        // 口鼻 / 鸟喙
+        if (cfg.beak) {
+            var beak = mesh(new THREE.ConeGeometry(0.09, 0.2, 16), mat(cfg.beak), false);
+            beak.rotation.x = Math.PI / 2;
+            beak.position.set(0, headY - 0.12, 0.4);
+            group.add(beak);
+        } else {
+            var muzzle = mesh(new THREE.SphereGeometry(0.14, 18, 14), mat(cfg.muzzle || 0xffffff), false);
+            muzzle.position.set(0, headY - 0.12, 0.33);
+            muzzle.scale.set(1.25, 0.85, 0.72);
+            group.add(muzzle);
+            var nose = mesh(new THREE.SphereGeometry(0.042, 12, 10), darkMat, false);
+            nose.position.set(0, headY - 0.06, 0.44);
+            group.add(nose);
+        }
+
+        // 耳朵
+        var ears = [];
+        var earPairs = [-1, 1];
+        if (cfg.ear === 'triangle') {
+            earPairs.forEach(function (dir) {
+                var ear = mesh(new THREE.ConeGeometry(0.15, 0.3, 4), bodyMat);
+                ear.position.set(dir * 0.21, headY + 0.33, 0.02);
+                ear.rotation.y = Math.PI / 4;
+                ear.rotation.z = dir * 0.16;
+                group.add(ear);
+                ears.push(ear);
+                var inner = mesh(new THREE.ConeGeometry(0.08, 0.18, 4), mat(0xffc2ce), false);
+                inner.position.set(dir * 0.2, headY + 0.33, 0.12);
+                inner.rotation.y = Math.PI / 4;
+                group.add(inner);
+            });
+        } else if (cfg.ear === 'floppy') {
+            earPairs.forEach(function (dir) {
+                var ear = mesh(new THREE.SphereGeometry(0.13, 18, 14), mat(0xbcd0ec));
+                ear.position.set(dir * 0.3, headY + 0.12, 0);
+                ear.scale.set(0.62, 1.5, 0.5);
+                ear.rotation.z = dir * 0.35;
+                group.add(ear);
+                ears.push(ear);
+            });
+        } else if (cfg.ear === 'long') {
+            earPairs.forEach(function (dir) {
+                var ear = mesh(new THREE.CapsuleGeometry(0.085, 0.34, 6, 14), bodyMat);
+                ear.position.set(dir * 0.14, headY + 0.46, -0.02);
+                ear.rotation.z = dir * 0.12;
+                group.add(ear);
+                ears.push(ear);
+                var inner = mesh(new THREE.CapsuleGeometry(0.045, 0.24, 6, 12), mat(0xffc2d4), false);
+                inner.position.set(dir * 0.14, headY + 0.45, 0.05);
+                inner.rotation.z = dir * 0.12;
+                group.add(inner);
+            });
+        } else if (cfg.ear === 'roundBlack') {
+            earPairs.forEach(function (dir) {
+                var ear = mesh(new THREE.SphereGeometry(0.14, 20, 16), mat(0x2f3542));
+                ear.position.set(dir * 0.26, headY + 0.28, 0);
+                ear.scale.set(1, 1, 0.6);
+                group.add(ear);
+                ears.push(ear);
+            });
+        } else if (cfg.ear === 'bigRound') {
+            earPairs.forEach(function (dir) {
+                var ear = mesh(new THREE.SphereGeometry(0.17, 20, 16), bodyMat);
+                ear.position.set(dir * 0.32, headY + 0.18, -0.02);
+                ear.scale.set(0.7, 1.15, 0.42);
+                ear.rotation.z = dir * 0.3;
+                group.add(ear);
+                ears.push(ear);
+                var inner = mesh(new THREE.SphereGeometry(0.11, 16, 12), mat(0xffd9e2), false);
+                inner.position.set(dir * 0.33, headY + 0.17, 0.03);
+                inner.scale.set(0.6, 1.0, 0.3);
+                inner.rotation.z = dir * 0.3;
+                group.add(inner);
+            });
+        } else if (cfg.ear === 'tiny') {
+            earPairs.forEach(function (dir) {
+                var ear = mesh(new THREE.SphereGeometry(0.085, 16, 12), bodyMat);
+                ear.position.set(dir * 0.23, headY + 0.3, 0);
+                group.add(ear);
+                ears.push(ear);
+            });
+        }
+
+        // 脸颊
+        if (cfg.cheeks) {
+            earPairs.forEach(function (dir) {
+                var cheek = mesh(new THREE.SphereGeometry(0.12, 16, 12), mat(cfg.cheeks), false);
+                cheek.position.set(dir * 0.3, headY - 0.14, 0.22);
+                cheek.scale.set(0.9, 0.8, 0.6);
+                group.add(cheek);
+            });
+        }
+
+        // 鳍
+        if (cfg.flipper) {
+            earPairs.forEach(function (dir) {
+                var flipper = mesh(new THREE.BoxGeometry(0.1, 0.44, 0.2), bodyMat);
+                flipper.position.set(dir * 0.5, 0.68, 0.02);
+                flipper.rotation.z = dir * 0.22;
+                group.add(flipper);
+            });
+        }
+
+        // 尾巴
+        var tailPivot = new THREE.Group();
+        tailPivot.position.set(0, 0.72, -0.42);
+        group.add(tailPivot);
+        if (cfg.tail === 'long') {
+            for (var i = 0; i < 5; i++) {
+                var seg = mesh(new THREE.SphereGeometry(0.085 - i * 0.011, 14, 10), bodyMat);
+                seg.position.set(0, 0.14 + i * 0.13, -0.05 - i * 0.05);
+                tailPivot.add(seg);
+            }
+        } else if (cfg.tail === 'bushy') {
+            var bushy = mesh(new THREE.ConeGeometry(0.2, 0.62, 18), bodyMat);
+            bushy.position.set(0, 0.22, -0.16);
+            bushy.rotation.x = -0.55;
+            tailPivot.add(bushy);
+            var tip = mesh(new THREE.SphereGeometry(0.14, 16, 12), mat(cfg.belly), false);
+            tip.position.set(0, 0.48, -0.3);
+            tailPivot.add(tip);
+        } else if (cfg.tail === 'stub') {
+            var stub = mesh(new THREE.SphereGeometry(0.11, 16, 12), bodyMat);
+            stub.position.set(0, 0.06, -0.08);
+            tailPivot.add(stub);
+        } else if (cfg.tail === 'fluffy') {
+            var fluff = mesh(new THREE.SphereGeometry(0.16, 18, 14), mat(cfg.belly));
+            fluff.position.set(0, 0.04, -0.1);
+            tailPivot.add(fluff);
+        }
+
+        // 脚
+        var legY = cfg.shortLegs ? 0.1 : 0.12;
+        var legColor = cfg.blackLimbs ? 0x2f3542 : cfg.body;
+        [[-0.22, 0.24], [0.22, 0.24], [-0.22, -0.2], [0.22, -0.2]].forEach(function (pos) {
+            var foot = mesh(new THREE.SphereGeometry(0.1, 14, 10), mat(legColor));
+            foot.position.set(pos[0], legY, pos[1]);
+            foot.scale.y = 0.7;
+            group.add(foot);
+        });
+
+        if (cfg.blackLimbs) {
+            [-0.5, 0.5].forEach(function (x) {
+                var arm = mesh(new THREE.SphereGeometry(0.13, 14, 10), mat(0x2f3542));
+                arm.position.set(x, 0.58, 0.22);
+                arm.scale.set(0.7, 1.3, 0.7);
+                group.add(arm);
+            });
+        }
+
+        return {
+            group: group,
+            body: body,
+            head: head,
+            headY: headY,
+            tailPivot: tailPivot,
+            ears: ears,
+            eyes: eyes
+        };
+    }
+
+    /* ---------------- 场景 ---------------- */
+
+    function initScene(el) {
+        var key = el.getAttribute('data-model') || 'cat';
+        var status = el.getAttribute('data-status') || 'NORMAL';
+        var react = el.getAttribute('data-react') || '';
+        var showcase = el.getAttribute('data-mode') === 'showcase';
+
+        var width = el.clientWidth || 560;
+        var height = el.clientHeight || 340;
+
+        var renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, showcase ? 1.6 : 2));
+        renderer.setSize(width, height);
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        el.appendChild(renderer.domElement);
+
+        var scene = new THREE.Scene();
+        var camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 60);
+        if (showcase) {
+            camera.position.set(0, 2.05, 4.7);
+            camera.lookAt(0, 0.85, 0);
+        } else {
+            camera.position.set(0, 2.35, 5.2);
+            camera.lookAt(0, 0.85, 0);
+        }
+
+        scene.add(new THREE.HemisphereLight(0xffffff, 0xdfe8ff, 0.95));
+        var dirLight = new THREE.DirectionalLight(0xfff2d9, 1.0);
+        dirLight.position.set(3, 6, 4.5);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
+        dirLight.shadow.camera.left = -5;
+        dirLight.shadow.camera.right = 5;
+        dirLight.shadow.camera.top = 6;
+        dirLight.shadow.camera.bottom = -2;
+        dirLight.shadow.camera.near = 0.5;
+        dirLight.shadow.camera.far = 20;
+        dirLight.shadow.bias = -0.0015;
+        scene.add(dirLight);
+        var fill = new THREE.DirectionalLight(0xdfe8ff, 0.35);
+        fill.position.set(-4, 3, 2);
+        scene.add(fill);
+
+        scene.add(buildRoom(showcase));
+        var pet = buildPet(key);
+        scene.add(pet.group);
+
+        var weak = status === 'WEAK';
+        var hungry = status === 'HUNGRY';
+        var low = status === 'LOW';
+        pet.group.position.set(0, 0, 0.28);
+        if (weak) {
+            pet.group.rotation.z = -0.1;
+        }
+
+        var clock = new THREE.Clock();
+        var walkRadius = weak ? 0 : (hungry ? 0.7 : 1.0);
+        var walkSpeed = showcase ? 0.26 : (weak ? 0 : (hungry ? 0.2 : 0.32));
+        var bodyBaseY = pet.body.scale.y;
+        var headBaseY = pet.head.position.y;
+        var reaction = null;
+        var particles = [];
+        var running = true;
+
+        function spawnHearts() {
+            for (var i = 0; i < 6; i++) {
+                var heart = mesh(new THREE.SphereGeometry(0.05, 10, 8), mat(0xff8fab, {transparent: true, opacity: 0.95}), false);
+                heart.position.set((Math.random() - 0.5) * 0.5, 1.4 + Math.random() * 0.2, 0.35);
+                scene.add(heart);
+                particles.push({
+                    mesh: heart,
+                    vy: 0.008 + Math.random() * 0.006,
+                    drift: (Math.random() - 0.5) * 0.004,
+                    life: 1
+                });
+            }
+        }
+
+        function triggerReaction(type) {
+            reaction = {type: type, start: clock.getElapsedTime(), duration: type === 'play' ? 1.1 : 0.9};
+            if (type === 'feed' || type === 'item' || type === 'click') {
+                spawnHearts();
+            }
+        }
+
+        function animate() {
+            if (!running) {
+                return;
+            }
+            requestAnimationFrame(animate);
+            var t = clock.getElapsedTime();
+
+            // 呼吸与头部微动
+            pet.body.scale.y = bodyBaseY * (1 + 0.02 * Math.sin(t * 2.1));
+            pet.head.position.y = headBaseY + 0.018 * Math.sin(t * 2.1 + 0.7);
+
+            // 尾巴
+            pet.tailPivot.rotation.y = Math.sin(t * 2.6) * 0.4;
+            pet.tailPivot.rotation.x = Math.sin(t * 1.7) * 0.12;
+
+            // 耳朵
+            pet.ears.forEach(function (ear, index) {
+                ear.rotation.z += Math.sin(t * 1.3 + index) * 0.0015;
+            });
+
+            // 眨眼
+            var blink = (t % 4.2) > 4.0;
+            pet.eyes.forEach(function (eye) {
+                eye.scale.y = blink ? 0.18 : 1;
+            });
+
+            // 行走
+            var baseY = 0;
+            if (walkRadius > 0) {
+                var angle = t * walkSpeed;
+                var x = Math.cos(angle) * walkRadius;
+                var z = Math.sin(angle) * 0.5 + 0.2;
+                pet.group.position.x = x;
+                pet.group.position.z = z;
+                pet.group.rotation.y = Math.atan2(-Math.sin(angle), Math.cos(angle));
+                baseY = Math.abs(Math.sin(t * 6)) * 0.02;
+            }
+            pet.group.position.y = baseY;
+
+            // 反应动画
+            if (reaction) {
+                var k = (t - reaction.start) / reaction.duration;
+                if (k >= 1) {
+                    reaction = null;
+                    pet.group.position.y = baseY;
+                } else {
+                    if (reaction.type === 'play') {
+                        pet.group.rotation.y += Math.PI * 2 * Math.min(1, k * 1.6);
+                        pet.group.position.y = baseY + Math.sin(Math.PI * k) * 0.5;
+                    } else {
+                        pet.group.position.y = baseY + Math.abs(Math.sin(k * Math.PI * 2)) * 0.32;
+                    }
+                    pet.head.rotation.z = Math.sin(k * Math.PI * 4) * 0.12;
+                }
+            } else {
+                pet.head.rotation.z *= 0.9;
+            }
+
+            // 爱心粒子
+            for (var i = particles.length - 1; i >= 0; i--) {
+                var p = particles[i];
+                p.life -= 0.012;
+                p.mesh.position.y += p.vy;
+                p.mesh.position.x += p.drift;
+                p.mesh.material.opacity = Math.max(0, p.life);
+                p.mesh.scale.setScalar(0.7 + (1 - p.life) * 0.8);
+                if (p.life <= 0) {
+                    scene.remove(p.mesh);
+                    particles.splice(i, 1);
+                }
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        // 点击小屋：宠物回应一下
+        el.addEventListener('pointerdown', function () {
+            triggerReaction('click');
+        });
+
+        if (react === 'feed' || react === 'play' || react === 'item') {
+            setTimeout(function () { triggerReaction(react); }, 450);
+        }
+
+        function resize() {
+            var w = el.clientWidth || width;
+            var h = el.clientHeight || height;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+        }
+
+        if (window.ResizeObserver) {
+            new ResizeObserver(resize).observe(el);
+        } else {
+            window.addEventListener('resize', resize);
+        }
+
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) {
+                running = false;
+            } else if (!running) {
+                running = true;
+                clock.getDelta();
+                animate();
+            }
+        });
+
+        animate();
+    }
+
+    function mount(el) {
+        if (!window.THREE || !hasWebGL()) {
+            fallback(el);
+            return;
+        }
+        try {
+            initScene(el);
+        } catch (e) {
+            if (window.console) {
+                console.warn('3D 场景初始化失败，已降级为图片', e);
+            }
+            fallback(el);
+        }
+    }
+
+    function mountAll() {
+        var nodes = document.querySelectorAll('.pet-scene[data-model]');
+        for (var i = 0; i < nodes.length; i++) {
+            mount(nodes[i]);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', mountAll);
+    } else {
+        mountAll();
+    }
+
+    window.PetRoom = {mount: mount, mountAll: mountAll};
+})();

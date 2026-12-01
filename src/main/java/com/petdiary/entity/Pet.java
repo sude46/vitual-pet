@@ -24,6 +24,7 @@ public class Pet {
     private String ownerName;
     private String speciesName;
     private String speciesImage;
+    private String speciesModelKey;
 
     public Long getId() {
         return id;
@@ -143,6 +144,14 @@ public class Pet {
 
     public void setSpeciesImage(String speciesImage) {
         this.speciesImage = speciesImage;
+    }
+
+    public String getSpeciesModelKey() {
+        return speciesModelKey;
+    }
+
+    public void setSpeciesModelKey(String speciesModelKey) {
+        this.speciesModelKey = speciesModelKey;
     }
 
     public String getStatusText() {

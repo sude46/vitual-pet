@@ -59,6 +59,7 @@ public class PetController {
                          @RequestParam(defaultValue = "care") String tab,
                          @RequestParam(defaultValue = "1") int page,
                          @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+                         @RequestParam(required = false) String react,
                          HttpSession session, Model model) {
         User user = WebUtil.currentUser(session);
         Pet pet = petService.getForOwner(id, user.getId());
@@ -67,6 +68,7 @@ public class PetController {
 
         model.addAttribute("pet", pet);
         model.addAttribute("tab", tab);
+        model.addAttribute("react", react == null ? "" : react);
         model.addAttribute("carePage", carePage);
         model.addAttribute("dateDiaries", dateDiaries);
         model.addAttribute("date", date);
@@ -80,14 +82,14 @@ public class PetController {
     public String feed(@PathVariable Long id, HttpSession session, RedirectAttributes ra) {
         petService.feed(id, WebUtil.currentUser(session).getId());
         ra.addFlashAttribute("msg", "喂食成功");
-        return "redirect:/pet/" + id + "?tab=care";
+        return "redirect:/pet/" + id + "?tab=care&react=feed";
     }
 
     @PostMapping("/{id}/play")
     public String play(@PathVariable Long id, HttpSession session, RedirectAttributes ra) {
         petService.play(id, WebUtil.currentUser(session).getId());
         ra.addFlashAttribute("msg", "玩耍成功");
-        return "redirect:/pet/" + id + "?tab=care";
+        return "redirect:/pet/" + id + "?tab=care&react=play";
     }
 
     @PostMapping("/{id}/item")
@@ -95,7 +97,7 @@ public class PetController {
                           HttpSession session, RedirectAttributes ra) {
         petService.useItem(id, WebUtil.currentUser(session).getId(), itemId);
         ra.addFlashAttribute("msg", "道具使用成功");
-        return "redirect:/pet/" + id + "?tab=care";
+        return "redirect:/pet/" + id + "?tab=care&react=item";
     }
 
     @PostMapping("/{id}/remark")

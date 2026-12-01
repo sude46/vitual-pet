@@ -18,33 +18,31 @@
 
 <div class="grid cols-2">
     <div class="card">
-        <div class="flex" style="align-items:flex-start;">
-            <div class="pet-thumb" style="width:180px;flex:none;">
-                <c:if test="${not empty pet.speciesImage}">
-                    <img src="${ctx}/${pet.speciesImage}" alt="${fn:escapeXml(pet.speciesName)}">
-                </c:if>
+        <div class="pet-scene" id="petScene"
+             data-model="${fn:escapeXml(pet.speciesModelKey)}"
+             data-status="${pet.status}"
+             data-react="${fn:escapeXml(react)}"
+             data-fallback="${ctx}/${fn:escapeXml(pet.speciesImage)}"></div>
+        <div class="scene-hint">点击小屋里的宠物，它会回应你</div>
+
+        <div class="stats mt-16">
+            <div class="stat-row">
+                <span class="label">饥饿值</span>
+                <div class="bar bar-hunger"><i style="width:${pet.hunger}%"></i></div>
+                <span class="value">${pet.hunger}</span>
             </div>
-            <div style="flex:1;">
-                <div class="stats">
-                    <div class="stat-row">
-                        <span class="label">饥饿值</span>
-                        <div class="bar bar-hunger"><i style="width:${pet.hunger}%"></i></div>
-                        <span class="value">${pet.hunger}</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="label">心情值</span>
-                        <div class="bar bar-mood"><i style="width:${pet.mood}%"></i></div>
-                        <span class="value">${pet.mood}</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="label">健康值</span>
-                        <div class="bar bar-health"><i style="width:${pet.health}%"></i></div>
-                        <span class="value">${pet.health}</span>
-                    </div>
-                </div>
-                <div class="muted mt-16">上次互动：${empty pet.lastInteractTime ? '暂无' : fn:replace(pet.lastInteractTime, 'T', ' ')}</div>
+            <div class="stat-row">
+                <span class="label">心情值</span>
+                <div class="bar bar-mood"><i style="width:${pet.mood}%"></i></div>
+                <span class="value">${pet.mood}</span>
+            </div>
+            <div class="stat-row">
+                <span class="label">健康值</span>
+                <div class="bar bar-health"><i style="width:${pet.health}%"></i></div>
+                <span class="value">${pet.health}</span>
             </div>
         </div>
+        <div class="muted mt-16">上次互动：${empty pet.lastInteractTime ? '暂无' : fn:replace(pet.lastInteractTime, 'T', ' ')}</div>
 
         <div class="divider"></div>
         <h3>和它互动</h3>
@@ -245,4 +243,6 @@
         </div>
     </c:otherwise>
 </c:choose>
+<script src="${ctx}/static/js/three.min.js"></script>
+<script src="${ctx}/static/js/pet-room.js"></script>
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>

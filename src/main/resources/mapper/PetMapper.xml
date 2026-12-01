@@ -19,12 +19,14 @@
         <result property="ownerName" column="owner_name"/>
         <result property="speciesName" column="species_name"/>
         <result property="speciesImage" column="species_image"/>
+        <result property="speciesModelKey" column="species_model_key"/>
     </resultMap>
 
     <sql id="JoinSql">
         SELECT p.id, p.owner_id, p.species_id, p.nickname, p.hunger, p.mood, p.health,
                p.status, p.last_interact_time, p.last_settle_time, p.create_time, p.is_public,
-               u.nickname AS owner_name, s.name AS species_name, s.image_path AS species_image
+               u.nickname AS owner_name, s.name AS species_name, s.image_path AS species_image,
+               s.model_key AS species_model_key
         FROM pet p
         LEFT JOIN `user` u ON p.owner_id = u.id
         LEFT JOIN pet_species s ON p.species_id = s.id

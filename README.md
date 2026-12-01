@@ -7,7 +7,7 @@ Java Web 课程设计项目，采用经典 **SSM（Spring + Spring MVC + MyBatis
 
 | 层次 | 技术 |
 | --- | --- |
-| 视图 | JSP、JSTL 3.0、原生 CSS、内联 SVG 插画 |
+| 视图 | JSP、JSTL 3.0、原生 CSS、Three.js r149（本地引入）3D 宠物小屋 |
 | 控制层 | Spring MVC 6.2.19（注解 Controller） |
 | 业务层 | Spring 6.2.19（IoC、声明式事务、`@Scheduled`） |
 | 持久层 | MyBatis 3.5.16（Mapper 接口 + XML） |
@@ -23,7 +23,8 @@ Java Web 课程设计项目，采用经典 **SSM（Spring + Spring MVC + MyBatis
 ### 2.1 用户端
 
 - 注册 / 登录 / 退出；注册后自动赠送两种基础道具
-- 宠物种类浏览与领养（每人最多 3 只）
+- 宠物种类浏览与领养（共 9 种，每人最多 3 只）
+- 3D 宠物小屋：首页展示、详情页可交互；宠物会呼吸、眨眼、走动、摇尾巴，喂食/玩耍/使用道具或点击时播放反应动画（WebGL 不可用时自动降级为插画）
 - 宠物主页：饥饿 / 心情 / 健康进度条、状态标签、最近一条内心日记
 - 互动：喂食、玩耍、使用背包道具；属性变化实时汇总
 - 培养日记：分页查看、按日期筛选、补写备注
@@ -73,7 +74,7 @@ virtual-pet
    └─ webapp
       ├─ WEB-INF/web.xml            # Listener、Filter、Servlet 注册
       ├─ WEB-INF/views/             # JSP 页面
-      └─ static/                    # CSS 与 SVG 插画
+      └─ static/                    # CSS、SVG 插画、Three.js 与 3D 场景脚本
 ```
 
 ## 4. 数据库初始化
@@ -85,6 +86,12 @@ cmd /c "mysql -u root -p --default-character-set=utf8mb4 < sql\init.sql"
 
 脚本会创建数据库 `petdiary`、应用账号 `petdiary / PetDiary@2026`，以及 11 张表和演示数据。
 脚本可重复执行（开头会 DROP 并重建表）。
+
+如果数据库是旧版本（只有 3 种宠物、没有 `model_key` 字段），执行一次增量脚本即可，不会清空已有数据：
+
+```powershell
+mysql -u petdiary -p --default-character-set=utf8mb4 petdiary < sql\upgrade_v2_3d.sql
+```
 
 ## 5. 构建与运行
 
@@ -146,7 +153,15 @@ powershell -ExecutionPolicy Bypass -File scripts\run-tomcat.ps1
 - 宠物 ID 统一做归属校验，不能操作他人宠物。
 - 上传限制：仅 jpg/png/gif，单文件 ≤ 2MB，随机文件名保存到容器外置目录。
 
-### 7.5 定时任务
+### 7.5 3D 宠物小屋
+
+- 使用 Three.js r149 在浏览器端用基础几何体拼装房间（地板、窗户、地毯、宠物床、食盆、绿植）和宠物，不依赖任何外部模型文件或 CDN，断网也能演示。
+- 9 种宠物共用一个骨架，通过 `pet_species.model_key` 切换耳朵、尾巴、配色和特征（企鹅的鳍与喙、熊猫的黑眼圈等）。
+- 动画包括呼吸、眨眼、尾巴摆动、随机走动；点击小屋、喂食、玩耍、使用道具会触发跳跃、旋转和爱心粒子。
+- 属性状态会影响姿态：虚弱时趴下、饥饿时走得更慢。
+- WebGL 不可用或脚本异常时自动降级显示原来的 2D 插画。
+
+### 7.6 定时任务
 
 `SettlementServiceImpl` 上的 `@Scheduled` 每 5 分钟执行一次（间隔可通过 `app.properties` 的 `pet.settle.interval.ms` 调整），首次延迟 30 秒。
 后台“立即结算”按钮与定时任务调用同一套业务逻辑，仅用于演示。
