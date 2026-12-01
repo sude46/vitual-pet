@@ -25,15 +25,21 @@ Java Web 课程设计项目，采用经典 **SSM（Spring + Spring MVC + MyBatis
 - 注册 / 登录 / 退出；注册后自动赠送两种基础道具
 - 宠物种类浏览与领养（共 9 种，每人最多 3 只）
 - 3D 宠物小屋：首页展示、详情页可交互；宠物会呼吸、眨眼、走动、摇尾巴，喂食/玩耍/使用道具或点击时播放反应动画（WebGL 不可用时自动降级为插画）
-- 宠物主页：饥饿 / 心情 / 健康进度条、状态标签、最近一条内心日记
+- 小屋布置：奶油 / 森林 / 星空三种主题，每个宠物独立保存
+- 成长系统：互动获得经验与亲密度，自动升级并解锁等级称号；9 级为“家人”
+- 成就墙：安家啦、长大了一岁、细心照料、手账作者、毛孩子之家、形影不离
+- 亲密度排行榜：按公开宠物的亲密度、等级排序，展示陪伴天数
+- 宠物主页：饥饿 / 心情 / 健康进度条、等级与经验条、状态标签、最近一条内心日记
 - 互动：喂食、玩耍、使用背包道具；属性变化实时汇总
 - 培养日记：分页查看、按日期筛选、补写备注
-- 内心日记：只读，展示系统按规则生成的正文
+- 内心日记：只读，以便签墙形式展示系统按规则生成的正文
 - 主人心得：新增 / 编辑 / 删除；公开后进入待审核
 - 我的图鉴：已领养种类、用过的道具、经历过的状态
 - 广场：查看审核通过的心得与主人公开的宠物，并可举报
 - 导出：通过原生 Servlet 将一只宠物的三类日记与图鉴导出为单个 HTML 文件
 - 个人中心：修改昵称、修改密码
+
+> 视觉采用奶油手账风：纸张质感、胶带、拍立得宠物卡和便签日记墙，与“养成 + 日记”的主题一致。
 
 ### 2.2 管理端（`/admin/login`）
 
@@ -70,7 +76,7 @@ virtual-pet
    │  ├─ spring-mvc.xml             # MVC 容器
    │  ├─ mybatis-config.xml
    │  ├─ jdbc.properties / app.properties
-   │  └─ mapper/                    # 11 个 Mapper XML
+   │  └─ mapper/                    # 12 个 Mapper XML
    └─ webapp
       ├─ WEB-INF/web.xml            # Listener、Filter、Servlet 注册
       ├─ WEB-INF/views/             # JSP 页面
@@ -84,14 +90,22 @@ cd e:\virtual-pet
 cmd /c "mysql -u root -p --default-character-set=utf8mb4 < sql\init.sql"
 ```
 
-脚本会创建数据库 `petdiary`、应用账号 `petdiary / PetDiary@2026`，以及 11 张表和演示数据。
+脚本会创建数据库 `petdiary`、应用账号 `petdiary / PetDiary@2026`，以及 13 张表和演示数据。
 脚本可重复执行（开头会 DROP 并重建表）。
 
-如果数据库是旧版本（只有 3 种宠物、没有 `model_key` 字段），执行一次增量脚本即可，不会清空已有数据：
+如果数据库是旧版本，按顺序执行增量脚本即可，不会清空已有数据：
 
 ```powershell
-mysql -u petdiary -p --default-character-set=utf8mb4 petdiary < sql\upgrade_v2_3d.sql
+mysql -u petdiary -p --default-character-set=utf8mb4 petdiary -e "source sql/upgrade_v2_3d.sql"
+mysql -u petdiary -p --default-character-set=utf8mb4 petdiary -e "source sql/upgrade_v3_growth.sql"
+mysql -u petdiary -p --default-character-set=utf8mb4 petdiary -e "source sql/upgrade_v4_room.sql"
 ```
+
+| 脚本 | 内容 |
+| --- | --- |
+| `upgrade_v2_3d.sql` | 9 种宠物与 `model_key` |
+| `upgrade_v3_growth.sql` | 等级 / 经验 / 亲密度、成就表与成就定义 |
+| `upgrade_v4_room.sql` | 3D 小屋主题字段 |
 
 ## 5. 构建与运行
 
@@ -157,11 +171,21 @@ powershell -ExecutionPolicy Bypass -File scripts\run-tomcat.ps1
 
 - 使用 Three.js r149 在浏览器端用基础几何体拼装房间（地板、窗户、地毯、宠物床、食盆、绿植）和宠物，不依赖任何外部模型文件或 CDN，断网也能演示。
 - 9 种宠物共用一个骨架，通过 `pet_species.model_key` 切换耳朵、尾巴、配色和特征（企鹅的鳍与喙、熊猫的黑眼圈等）。
+- 小屋主题保存在 `pet.room_theme`：奶油（暖米色）、森林（浅绿 + 多一盆植物和蘑菇）、星空（深色墙 + 月亮星星 + 暖灯）。
+- 等级配饰会出现在 3D 模型上：3 级戴围巾，5 级戴小皇冠。
 - 动画包括呼吸、眨眼、尾巴摆动、随机走动；点击小屋、喂食、玩耍、使用道具会触发跳跃、旋转和爱心粒子。
 - 属性状态会影响姿态：虚弱时趴下、饥饿时走得更慢。
 - WebGL 不可用或脚本异常时自动降级显示原来的 2D 插画。
 
-### 7.6 定时任务
+### 7.6 成长与成就
+
+- 每次互动获得 12 点经验、3 点亲密度；经验达到 `60 + (等级 - 1) × 30` 时升级。
+- 等级称号：1–2 初识、3–4 熟悉、5–6 亲密、7–8 挚友、9+ 家人。
+- 亲密度与陪伴天数展示在宠物主页、列表、成就页和排行榜。
+- 成就由 `AchievementServiceImpl.refresh()` 按实时数据判定并写入 `user_achievement`，使用 `INSERT IGNORE` 保证同一成就只解锁一次。
+- 排行榜只统计主动公开的宠物，避免暴露私有宠物信息。
+
+### 7.7 定时任务
 
 `SettlementServiceImpl` 上的 `@Scheduled` 每 5 分钟执行一次（间隔可通过 `app.properties` 的 `pet.settle.interval.ms` 调整），首次延迟 30 秒。
 后台“立即结算”按钮与定时任务调用同一套业务逻辑，仅用于演示。
@@ -171,8 +195,11 @@ powershell -ExecutionPolicy Bypass -File scripts\run-tomcat.ps1
 1. 首页 → 注册新账号 → 自动赠送道具；
 2. 宠物种类 → 领养 → 宠物主页喂食 / 玩耍 / 使用道具；
 3. 培养日记查看变化摘要并补写备注；切换内心日记查看只读文案；
-4. 写一篇公开心得 → 管理员登录审核 → 广场可见；
-5. 广场举报 → 管理员处理举报；
-6. 个人主页导出 HTML 记录；
-7. 管理员后台“立即结算” → 回前台查看属性下降与新的内心日记；
-8. 管理员禁用用户、上下架道具、删除宠物等后台操作。
+4. 宠物主页多互动几次，观察经验条与等级变化；打开“成长”查看成就墙；
+5. 切换奶油 / 森林 / 星空小屋主题，观察 3D 房间和等级配饰；
+6. 写一篇公开心得 → 管理员登录审核 → 广场可见；
+7. 广场举报 → 管理员处理举报；
+8. 查看亲密度排行榜；
+9. 个人主页导出 HTML 记录；
+10. 管理员后台“立即结算” → 回前台查看属性下降与新的内心日记；
+11. 管理员禁用用户、上下架道具、删除宠物等后台操作。
