@@ -26,6 +26,8 @@ Java Web 课程设计项目，采用经典 **SSM（Spring + Spring MVC + MyBatis
 - 宠物种类浏览与领养（共 9 种，每人最多 3 只）
 - 3D 宠物小屋：首页展示、详情页可交互；宠物会呼吸、眨眼、走动、摇尾巴，喂食/玩耍/使用道具或点击时播放反应动画（WebGL 不可用时自动降级为插画）
 - 小屋布置：奶油 / 森林 / 星空三种主题，每个宠物独立保存
+- 宠物装扮：蝴蝶结、贝雷帽、小草帽、圆框眼镜、花环、星星发夹，6 种项圈颜色
+- 小屋摆件：小球、毛线球、相框、彩旗，可自由勾选；墙上自动挂宠物名字门牌
 - 成长系统：互动获得经验与亲密度，自动升级并解锁等级称号；9 级为“家人”
 - 成就墙：安家啦、长大了一岁、细心照料、手账作者、毛孩子之家、形影不离
 - 亲密度排行榜：按公开宠物的亲密度、等级排序，展示陪伴天数
@@ -99,6 +101,7 @@ cmd /c "mysql -u root -p --default-character-set=utf8mb4 < sql\init.sql"
 mysql -u petdiary -p --default-character-set=utf8mb4 petdiary -e "source sql/upgrade_v2_3d.sql"
 mysql -u petdiary -p --default-character-set=utf8mb4 petdiary -e "source sql/upgrade_v3_growth.sql"
 mysql -u petdiary -p --default-character-set=utf8mb4 petdiary -e "source sql/upgrade_v4_room.sql"
+mysql -u petdiary -p --default-character-set=utf8mb4 petdiary -e "source sql/upgrade_v5_dress.sql"
 ```
 
 | 脚本 | 内容 |
@@ -106,6 +109,7 @@ mysql -u petdiary -p --default-character-set=utf8mb4 petdiary -e "source sql/upg
 | `upgrade_v2_3d.sql` | 9 种宠物与 `model_key` |
 | `upgrade_v3_growth.sql` | 等级 / 经验 / 亲密度、成就表与成就定义 |
 | `upgrade_v4_room.sql` | 3D 小屋主题字段 |
+| `upgrade_v5_dress.sql` | 宠物头饰、项圈颜色与小屋摆件字段 |
 
 ## 5. 构建与运行
 
@@ -172,7 +176,10 @@ powershell -ExecutionPolicy Bypass -File scripts\run-tomcat.ps1
 - 使用 Three.js r149 在浏览器端用基础几何体拼装房间（地板、窗户、地毯、宠物床、食盆、绿植）和宠物，不依赖任何外部模型文件或 CDN，断网也能演示。
 - 9 种宠物共用一个骨架，通过 `pet_species.model_key` 切换耳朵、尾巴、配色和特征（企鹅的鳍与喙、熊猫的黑眼圈等）。
 - 小屋主题保存在 `pet.room_theme`：奶油（暖米色）、森林（浅绿 + 多一盆植物和蘑菇）、星空（深色墙 + 月亮星星 + 暖灯）。
-- 等级配饰会出现在 3D 模型上：3 级戴围巾，5 级戴小皇冠。
+- 装扮保存在 `pet.accessory`、`pet.collar_color`、`pet.room_props`：头饰与项圈直接挂在宠物模型上，小球、毛线球、相框、彩旗放在房间里。
+- 墙上用 CanvasTexture 生成「昵称的小屋」门牌，同一种宠物也能区分主人。
+- 首页展示模式下宠物不再四处走动，而是面向镜头轻轻张望，方便展示头饰和项圈。
+- 等级配饰会出现在 3D 模型上：5 级且未戴头饰时戴小皇冠。
 - 动画包括呼吸、眨眼、尾巴摆动、随机走动；点击小屋、喂食、玩耍、使用道具会触发跳跃、旋转和爱心粒子。
 - 属性状态会影响姿态：虚弱时趴下、饥饿时走得更慢。
 - WebGL 不可用或脚本异常时自动降级显示原来的 2D 插画。
@@ -196,7 +203,7 @@ powershell -ExecutionPolicy Bypass -File scripts\run-tomcat.ps1
 2. 宠物种类 → 领养 → 宠物主页喂食 / 玩耍 / 使用道具；
 3. 培养日记查看变化摘要并补写备注；切换内心日记查看只读文案；
 4. 宠物主页多互动几次，观察经验条与等级变化；打开“成长”查看成就墙；
-5. 切换奶油 / 森林 / 星空小屋主题，观察 3D 房间和等级配饰；
+5. 切换奶油 / 森林 / 星空小屋主题，给宠物换头饰、项圈和摆件，观察 3D 变化与名字门牌；
 6. 写一篇公开心得 → 管理员登录审核 → 广场可见；
 7. 广场举报 → 管理员处理举报；
 8. 查看亲密度排行榜；
