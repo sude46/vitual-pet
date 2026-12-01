@@ -33,6 +33,9 @@ public interface PetMapper {
 
     int updateRoomTheme(@Param("id") Long id, @Param("theme") String theme);
 
+    int updateDress(@Param("id") Long id, @Param("accessory") String accessory,
+                    @Param("collar") String collar, @Param("props") String props);
+
     int deleteById(Long id);
 
     long count();

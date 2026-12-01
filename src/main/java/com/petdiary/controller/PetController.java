@@ -123,4 +123,15 @@ public class PetController {
         ra.addFlashAttribute("msg", "小屋布置已更新");
         return "redirect:/pet/" + id;
     }
+
+    @PostMapping("/{id}/dress")
+    public String dress(@PathVariable Long id,
+                        @RequestParam(required = false) String accessory,
+                        @RequestParam(required = false) String collar,
+                        @RequestParam(required = false) String[] props,
+                        HttpSession session, RedirectAttributes ra) {
+        petService.updateDress(id, WebUtil.currentUser(session).getId(), accessory, collar, props);
+        ra.addFlashAttribute("msg", "装扮已保存");
+        return "redirect:/pet/" + id;
+    }
 }

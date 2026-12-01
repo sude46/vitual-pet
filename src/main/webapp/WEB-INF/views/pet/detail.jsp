@@ -24,6 +24,10 @@
                  data-status="${pet.status}"
                  data-level="${pet.level}"
                  data-theme="${fn:escapeXml(pet.roomTheme)}"
+                 data-name="${fn:escapeXml(pet.nickname)}"
+                 data-accessory="${fn:escapeXml(pet.accessory)}"
+                 data-collar="${fn:escapeXml(pet.collarColor)}"
+                 data-props="${fn:escapeXml(pet.roomProps)}"
                  data-react="${fn:escapeXml(react)}"
                  data-fallback="${ctx}/${fn:escapeXml(pet.speciesImage)}"></div>
         </div>
@@ -114,6 +118,46 @@
                 </button>
             </form>
         </div>
+
+        <div class="divider"></div>
+        <h3>给它打扮</h3>
+        <p class="hand-note" style="margin-top:-4px;">同一种宠物，也能一眼看出是谁家的。</p>
+        <form method="post" action="${ctx}/pet/${pet.id}/dress" class="dress-form">
+            <input type="hidden" name="_csrf" value="${csrfToken}">
+            <div class="dress-row">
+                <span class="dress-label">头饰</span>
+                <div class="chip-list">
+                    <label class="chip"><input type="radio" name="accessory" value="none" ${pet.accessory == 'none' ? 'checked' : ''}><span>不戴</span></label>
+                    <label class="chip"><input type="radio" name="accessory" value="bow" ${pet.accessory == 'bow' ? 'checked' : ''}><span>蝴蝶结</span></label>
+                    <label class="chip"><input type="radio" name="accessory" value="beret" ${pet.accessory == 'beret' ? 'checked' : ''}><span>贝雷帽</span></label>
+                    <label class="chip"><input type="radio" name="accessory" value="straw" ${pet.accessory == 'straw' ? 'checked' : ''}><span>小草帽</span></label>
+                    <label class="chip"><input type="radio" name="accessory" value="glasses" ${pet.accessory == 'glasses' ? 'checked' : ''}><span>圆框眼镜</span></label>
+                    <label class="chip"><input type="radio" name="accessory" value="wreath" ${pet.accessory == 'wreath' ? 'checked' : ''}><span>花环</span></label>
+                    <label class="chip"><input type="radio" name="accessory" value="star" ${pet.accessory == 'star' ? 'checked' : ''}><span>星星发夹</span></label>
+                </div>
+            </div>
+            <div class="dress-row">
+                <span class="dress-label">项圈</span>
+                <div class="color-list">
+                    <label class="color-chip" title="蜜桃"><input type="radio" name="collar" value="peach" ${pet.collarColor == 'peach' ? 'checked' : ''}><span class="dot dot-peach"></span></label>
+                    <label class="color-chip" title="薄荷"><input type="radio" name="collar" value="mint" ${pet.collarColor == 'mint' ? 'checked' : ''}><span class="dot dot-mint"></span></label>
+                    <label class="color-chip" title="天蓝"><input type="radio" name="collar" value="sky" ${pet.collarColor == 'sky' ? 'checked' : ''}><span class="dot dot-sky"></span></label>
+                    <label class="color-chip" title="奶油"><input type="radio" name="collar" value="butter" ${pet.collarColor == 'butter' ? 'checked' : ''}><span class="dot dot-butter"></span></label>
+                    <label class="color-chip" title="薰衣草"><input type="radio" name="collar" value="lavender" ${pet.collarColor == 'lavender' ? 'checked' : ''}><span class="dot dot-lavender"></span></label>
+                    <label class="color-chip" title="莓红"><input type="radio" name="collar" value="red" ${pet.collarColor == 'red' ? 'checked' : ''}><span class="dot dot-red"></span></label>
+                </div>
+            </div>
+            <div class="dress-row">
+                <span class="dress-label">摆件</span>
+                <div class="chip-list">
+                    <label class="chip"><input type="checkbox" name="props" value="ball" ${fn:contains(pet.roomProps, 'ball') ? 'checked' : ''}><span>小球</span></label>
+                    <label class="chip"><input type="checkbox" name="props" value="yarn" ${fn:contains(pet.roomProps, 'yarn') ? 'checked' : ''}><span>毛线球</span></label>
+                    <label class="chip"><input type="checkbox" name="props" value="frame" ${fn:contains(pet.roomProps, 'frame') ? 'checked' : ''}><span>相框</span></label>
+                    <label class="chip"><input type="checkbox" name="props" value="garland" ${fn:contains(pet.roomProps, 'garland') ? 'checked' : ''}><span>彩旗</span></label>
+                </div>
+            </div>
+            <button class="btn btn-primary btn-small" type="submit">保存装扮</button>
+        </form>
     </div>
 
     <div>

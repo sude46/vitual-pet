@@ -76,6 +76,9 @@ CREATE TABLE pet (
   level              INT         NOT NULL DEFAULT 1 COMMENT '等级',
   intimacy           INT         NOT NULL DEFAULT 0 COMMENT '亲密度',
   room_theme         VARCHAR(20) NOT NULL DEFAULT 'cream' COMMENT 'cream/forest/night',
+  accessory          VARCHAR(20) NOT NULL DEFAULT 'none' COMMENT 'none/bow/beret/straw/glasses/wreath/star',
+  collar_color       VARCHAR(20) NOT NULL DEFAULT 'peach' COMMENT 'peach/mint/sky/butter/lavender/red',
+  room_props         VARCHAR(60) NOT NULL DEFAULT '' COMMENT '逗号分隔：ball,yarn,frame,garland',
   status             VARCHAR(20) NOT NULL DEFAULT 'NORMAL' COMMENT 'NORMAL/HUNGRY/LOW/WEAK',
   last_interact_time DATETIME    NULL,
   last_settle_time   DATETIME    NULL,
@@ -270,10 +273,10 @@ INSERT INTO user_item (user_id, item_id, quantity) VALUES
 (3, 2, 3), (3, 3, 2);
 
 -- 宠物
-INSERT INTO pet (owner_id, species_id, nickname, hunger, mood, health, exp, level, intimacy, room_theme, status, last_interact_time, last_settle_time, is_public) VALUES
-(2, 1, '星星', 80, 80, 80, 20, 3, 60, 'forest', 'NORMAL', NOW(), NOW(), 1),
-(2, 2, '毛毛', 70, 85, 80, 40, 2, 35, 'cream', 'NORMAL', NOW(), NOW(), 0),
-(3, 3, '团子', 85, 70, 75, 10, 1, 12, 'night', 'NORMAL', NOW(), NOW(), 1);
+INSERT INTO pet (owner_id, species_id, nickname, hunger, mood, health, exp, level, intimacy, room_theme, accessory, collar_color, room_props, status, last_interact_time, last_settle_time, is_public) VALUES
+(2, 1, '星星', 80, 80, 80, 20, 3, 60, 'forest', 'bow', 'mint', 'ball,frame', 'NORMAL', NOW(), NOW(), 1),
+(2, 2, '毛毛', 70, 85, 80, 40, 2, 35, 'cream', 'none', 'peach', 'ball', 'NORMAL', NOW(), NOW(), 0),
+(3, 3, '团子', 85, 70, 75, 10, 1, 12, 'night', 'star', 'lavender', 'garland', 'NORMAL', NOW(), NOW(), 1);
 
 -- 培养日记演示
 INSERT INTO care_diary (pet_id, user_id, action_type, item_id, change_summary, remark, create_time) VALUES

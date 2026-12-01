@@ -35,6 +35,10 @@
                      data-status="${empty heroPet ? 'NORMAL' : heroPet.status}"
                      data-level="${empty heroPet ? 1 : heroPet.level}"
                      data-theme="${empty heroPet ? 'cream' : fn:escapeXml(heroPet.roomTheme)}"
+                     data-name="${empty heroPet ? '' : fn:escapeXml(heroPet.nickname)}"
+                     data-accessory="${empty heroPet ? 'none' : fn:escapeXml(heroPet.accessory)}"
+                     data-collar="${empty heroPet ? 'peach' : fn:escapeXml(heroPet.collarColor)}"
+                     data-props="${empty heroPet ? '' : fn:escapeXml(heroPet.roomProps)}"
                      data-mode="showcase"
                      data-fallback="${heroFallback}"></div>
             </div>

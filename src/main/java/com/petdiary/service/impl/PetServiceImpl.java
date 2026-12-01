@@ -79,6 +79,9 @@ public class PetServiceImpl implements PetService {
         pet.setLevel(1);
         pet.setIntimacy(5);
         pet.setRoomTheme("cream");
+        pet.setAccessory("none");
+        pet.setCollarColor("peach");
+        pet.setRoomProps("");
         pet.setStatus(StatusUtil.derive(species.getInitHunger(), species.getInitMood(), species.getInitHealth()));
         pet.setLastInteractTime(now);
         pet.setLastSettleTime(now);
@@ -232,6 +235,43 @@ public class PetServiceImpl implements PetService {
             throw new BizException("小屋主题不合法");
         }
         petMapper.updateRoomTheme(petId, theme);
+    }
+
+    private static final java.util.Set<String> ACCESSORIES = java.util.Set.of(
+            "none", "bow", "beret", "straw", "glasses", "wreath", "star");
+    private static final java.util.Set<String> COLLARS = java.util.Set.of(
+            "peach", "mint", "sky", "butter", "lavender", "red");
+    private static final java.util.Set<String> PROPS = java.util.Set.of(
+            "ball", "yarn", "frame", "garland");
+
+    @Override
+    public void updateDress(Long petId, Long userId, String accessory, String collar, String[] props) {
+        getForOwner(petId, userId);
+        String acc = accessory == null ? "none" : accessory;
+        String col = collar == null ? "peach" : collar;
+        if (!ACCESSORIES.contains(acc)) {
+            throw new BizException("头饰不合法");
+        }
+        if (!COLLARS.contains(col)) {
+            throw new BizException("项圈颜色不合法");
+        }
+        StringBuilder sb = new StringBuilder();
+        if (props != null) {
+            for (String raw : props) {
+                if (raw == null) {
+                    continue;
+                }
+                for (String p : raw.split(",")) {
+                    if (PROPS.contains(p) && sb.indexOf(p) < 0) {
+                        if (sb.length() > 0) {
+                            sb.append(',');
+                        }
+                        sb.append(p);
+                    }
+                }
+            }
+        }
+        petMapper.updateDress(petId, acc, col, sb.toString());
     }
 
     @Override

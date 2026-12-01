@@ -391,20 +391,30 @@
         };
     }
 
-    /* 等级配饰：3 级围巾，5 级小皇冠 */
-    function addAccessories(pet, level) {
-        if (!level || level < 3) {
-            return;
-        }
-        var scarfMat = mat(0xe07a5f, {roughness: 0.85});
-        var scarf = mesh(new THREE.TorusGeometry(0.285, 0.055, 12, 28), scarfMat);
-        scarf.rotation.x = Math.PI / 2;
-        scarf.position.set(0, 0.97, 0.04);
-        pet.group.add(scarf);
-        var knot = mesh(new THREE.SphereGeometry(0.075, 14, 10), scarfMat);
-        knot.position.set(0.16, 0.9, 0.25);
-        pet.group.add(knot);
-        if (level >= 5) {
+    /* 项圈颜色 */
+    var COLLAR_COLORS = {
+        peach: 0xef9b7f, mint: 0x7fc4a8, sky: 0x7fb0e6,
+        butter: 0xecc95f, lavender: 0xa892cc, red: 0xd45f52
+    };
+
+    /* 头饰 + 项圈 + 等级皇冠 */
+    function addAccessories(pet, level, accessory, collar) {
+        var group = pet.group;
+        var headY = pet.headY;
+
+        // 项圈与名牌
+        var collarMat = mat(COLLAR_COLORS[collar] || COLLAR_COLORS.peach, {roughness: 0.75});
+        var collarMesh = mesh(new THREE.TorusGeometry(0.285, 0.045, 10, 28), collarMat);
+        collarMesh.rotation.x = Math.PI / 2;
+        collarMesh.position.set(0, 0.98, 0.04);
+        group.add(collarMesh);
+        var tag = mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.018, 16), mat(0xf0c04e, {metalness: 0.4, roughness: 0.35}), false);
+        tag.rotation.x = Math.PI / 2;
+        tag.position.set(0, 0.88, 0.3);
+        group.add(tag);
+
+        // 等级皇冠（未戴头饰时）
+        if (level >= 5 && (!accessory || accessory === 'none')) {
             var gold = mat(0xf0c04e, {metalness: 0.35, roughness: 0.35});
             var crown = new THREE.Group();
             var band = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.09, 18, 1, true), gold);
@@ -416,9 +426,159 @@
                 spike.position.set(Math.cos(angle) * 0.18, 0.23, Math.sin(angle) * 0.18);
                 crown.add(spike);
             }
-            crown.position.set(0, pet.headY + 0.34, 0.04);
-            pet.group.add(crown);
+            crown.position.set(0, headY + 0.34, 0.04);
+            group.add(crown);
         }
+
+        if (!accessory || accessory === 'none') {
+            return;
+        }
+        if (accessory === 'bow') {
+            var pink = mat(0xef7f9e, {roughness: 0.8});
+            [-1, 1].forEach(function (side) {
+                var wing = mesh(new THREE.SphereGeometry(0.11, 16, 12), pink);
+                wing.scale.set(1, 0.68, 0.55);
+                wing.position.set(side * 0.115, headY + 0.31, 0.17);
+                wing.rotation.z = side * 0.4;
+                group.add(wing);
+            });
+            var knot = mesh(new THREE.SphereGeometry(0.052, 12, 10), pink, false);
+            knot.position.set(0, headY + 0.31, 0.18);
+            group.add(knot);
+        } else if (accessory === 'beret') {
+            var beret = mesh(new THREE.SphereGeometry(0.3, 18, 12), mat(0xd98e6a, {roughness: 0.85}));
+            beret.scale.set(1, 0.42, 1);
+            beret.position.set(0.07, headY + 0.3, 0.01);
+            beret.rotation.z = -0.12;
+            group.add(beret);
+            var stem = mesh(new THREE.CylinderGeometry(0.025, 0.02, 0.07, 10), mat(0xc47a57), false);
+            stem.position.set(0.07, headY + 0.42, 0.01);
+            group.add(stem);
+        } else if (accessory === 'straw') {
+            var strawMat = mat(0xe3bd76, {roughness: 0.9});
+            var brim = mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.035, 24), strawMat);
+            brim.position.set(0, headY + 0.3, 0.02);
+            var top = mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.16, 20), strawMat);
+            top.position.set(0, headY + 0.39, 0.02);
+            var ribbon = mesh(new THREE.CylinderGeometry(0.285, 0.285, 0.05, 20, 1, true), mat(0xe08b86));
+            ribbon.position.set(0, headY + 0.33, 0.02);
+            group.add(brim, top, ribbon);
+        } else if (accessory === 'glasses') {
+            var dark = mat(0x584a3f, {roughness: 0.5});
+            [-1, 1].forEach(function (side) {
+                var ring = mesh(new THREE.TorusGeometry(0.085, 0.013, 8, 24), dark, false);
+                ring.position.set(side * 0.145, headY + 0.07, 0.335);
+                group.add(ring);
+            });
+            var bridge = mesh(new THREE.BoxGeometry(0.07, 0.014, 0.014), dark, false);
+            bridge.position.set(0, headY + 0.075, 0.335);
+            group.add(bridge);
+        } else if (accessory === 'wreath') {
+            var wreath = mesh(new THREE.TorusGeometry(0.29, 0.038, 10, 30), mat(0x7fae74));
+            wreath.rotation.x = Math.PI / 2;
+            wreath.position.set(0, headY + 0.24, 0.03);
+            group.add(wreath);
+            var flowerColors = [0xf6b3c6, 0xfff3c4, 0xd9c2ea, 0xf6b3c6, 0xfff3c4];
+            for (var f = 0; f < 5; f++) {
+                var fa = f / 5 * Math.PI * 2;
+                var flower = mesh(new THREE.SphereGeometry(0.055, 10, 8), mat(flowerColors[f]), false);
+                flower.position.set(Math.cos(fa) * 0.29, headY + 0.28, Math.sin(fa) * 0.29 + 0.03);
+                group.add(flower);
+            }
+        } else if (accessory === 'star') {
+            var starMesh = mesh(new THREE.OctahedronGeometry(0.085, 0), mat(0xf0c04e, {metalness: 0.4, roughness: 0.3}), false);
+            starMesh.position.set(0.2, headY + 0.3, 0.16);
+            starMesh.rotation.z = 0.35;
+            group.add(starMesh);
+        }
+    }
+
+    /* 小屋摆件（挂到房间组内，跟随房间缩放） */
+    function addRoomProps(parent, props) {
+        if (!props) {
+            return;
+        }
+        if (props.indexOf('ball') >= 0) {
+            var ball = mesh(new THREE.SphereGeometry(0.14, 18, 14), mat(0xe8896f), false);
+            ball.position.set(-2.3, 0.14, 1.5);
+            var stripe = mesh(new THREE.TorusGeometry(0.14, 0.02, 8, 24), mat(0xfff6e8), false);
+            stripe.rotation.x = Math.PI / 2;
+            stripe.position.copy(ball.position);
+            parent.add(ball, stripe);
+        }
+        if (props.indexOf('yarn') >= 0) {
+            var yarn = mesh(new THREE.SphereGeometry(0.13, 16, 12), mat(0xb9a7d6), false);
+            yarn.position.set(-1.85, 0.13, 1.8);
+            parent.add(yarn);
+            for (var i = 0; i < 2; i++) {
+                var thread = mesh(new THREE.TorusGeometry(0.125, 0.012, 6, 24), mat(0xd9cbe8), false);
+                thread.position.copy(yarn.position);
+                thread.rotation.set(0.6 + i, 0.3 + i, 0.4);
+                parent.add(thread);
+            }
+        }
+        if (props.indexOf('frame') >= 0) {
+            var frameOuter = mesh(new THREE.BoxGeometry(0.5, 0.4, 0.04), mat(0xb98a5f));
+            frameOuter.position.set(2.3, 1.62, -2.25);
+            var photo = mesh(new THREE.PlaneGeometry(0.4, 0.3), mat(0xd7e8f5, {roughness: 1}), false);
+            photo.position.set(2.3, 1.62, -2.225);
+            var heart = mesh(new THREE.CircleGeometry(0.06, 3), mat(0xf3b39a), false);
+            heart.position.set(2.3, 1.62, -2.22);
+            heart.rotation.z = Math.PI;
+            parent.add(frameOuter, photo, heart);
+        }
+        if (props.indexOf('garland') >= 0) {
+            var colors = [0xf3b39a, 0xf7e2a6, 0xa9b89a, 0xc9b8dd, 0xf08fa8];
+            for (var f = 0; f < 8; f++) {
+                var flag = mesh(new THREE.ConeGeometry(0.075, 0.16, 3), mat(colors[f % colors.length]), false);
+                flag.rotation.z = Math.PI;
+                flag.position.set(-2.1 + f * 0.6, 2.62, -2.24);
+                parent.add(flag);
+            }
+        }
+    }
+
+    /* 宠物名字门牌 */
+    function addNameplate(parent, name) {
+        if (!name) {
+            return;
+        }
+        var canvas = document.createElement('canvas');
+        canvas.width = 1024;
+        canvas.height = 320;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff8e8';
+        ctx.strokeStyle = '#c9825c';
+        ctx.lineWidth = 14;
+        if (ctx.roundRect) {
+            ctx.beginPath();
+            ctx.roundRect(18, 18, 988, 284, 52);
+            ctx.fill();
+            ctx.stroke();
+        } else {
+            ctx.fillRect(18, 18, 988, 284);
+            ctx.strokeRect(18, 18, 988, 284);
+        }
+        ctx.fillStyle = '#4b3d32';
+        var text = name + ' 的小屋';
+        var fontSize = 116;
+        ctx.font = 'bold ' + fontSize + 'px "KaiTi", "楷体", serif';
+        while (fontSize > 56 && ctx.measureText(text).width > 880) {
+            fontSize -= 8;
+            ctx.font = 'bold ' + fontSize + 'px "KaiTi", "楷体", serif';
+        }
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 512, 168);
+        var texture = new THREE.CanvasTexture(canvas);
+        texture.encoding = THREE.sRGBEncoding;
+        texture.minFilter = THREE.LinearFilter;
+        var plate = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.56, 0.49),
+            new THREE.MeshBasicMaterial({map: texture, transparent: true})
+        );
+        plate.position.set(0, 2.28, -2.235);
+        parent.add(plate);
     }
 
     /* ---------------- 场景 ---------------- */
@@ -428,6 +588,10 @@
         var status = el.getAttribute('data-status') || 'NORMAL';
         var level = parseInt(el.getAttribute('data-level') || '1', 10);
         var theme = el.getAttribute('data-theme') || 'cream';
+        var name = el.getAttribute('data-name') || '';
+        var accessory = el.getAttribute('data-accessory') || 'none';
+        var collar = el.getAttribute('data-collar') || 'peach';
+        var props = el.getAttribute('data-props') || '';
         var react = el.getAttribute('data-react') || '';
         var showcase = el.getAttribute('data-mode') === 'showcase';
 
@@ -472,9 +636,12 @@
         fill.position.set(-4, 3, 2);
         scene.add(fill);
 
-        scene.add(buildRoom(showcase, theme));
+        var room = buildRoom(showcase, theme);
+        scene.add(room);
+        addRoomProps(room, props);
+        addNameplate(room, name);
         var pet = buildPet(key);
-        addAccessories(pet, level);
+        addAccessories(pet, level, accessory, collar);
         scene.add(pet.group);
 
         var weak = status === 'WEAK';
@@ -487,7 +654,7 @@
         }
 
         var clock = new THREE.Clock();
-        var walkRadius = weak ? 0 : (hungry ? 0.7 : 1.0);
+        var walkRadius = showcase ? 0 : (weak ? 0 : (hungry ? 0.7 : 1.0));
         var walkSpeed = showcase ? 0.26 : (weak ? 0 : (hungry ? 0.2 : 0.32));
         var bodyBaseY = pet.body.scale.y;
         var headBaseY = pet.head.position.y;
@@ -552,6 +719,9 @@
                 pet.group.position.z = z;
                 pet.group.rotation.y = Math.atan2(-Math.sin(angle), Math.cos(angle));
                 baseY = Math.abs(Math.sin(t * 6)) * 0.02;
+            } else if (showcase && !reaction) {
+                // 首页展示时面朝镜头，轻轻左右张望
+                pet.group.rotation.y = Math.sin(t * 0.5) * 0.16;
             }
             pet.group.position.y = baseY;
 

@@ -20,6 +20,9 @@ public class Pet {
     private Integer level;
     private Integer intimacy;
     private String roomTheme;
+    private String accessory;
+    private String collarColor;
+    private String roomProps;
     private String status;
     private LocalDateTime lastInteractTime;
     private LocalDateTime lastSettleTime;
@@ -118,6 +121,53 @@ public class Pet {
 
     public void setRoomTheme(String roomTheme) {
         this.roomTheme = roomTheme;
+    }
+
+    public String getAccessory() {
+        return accessory;
+    }
+
+    public void setAccessory(String accessory) {
+        this.accessory = accessory;
+    }
+
+    public String getCollarColor() {
+        return collarColor;
+    }
+
+    public void setCollarColor(String collarColor) {
+        this.collarColor = collarColor;
+    }
+
+    public String getRoomProps() {
+        return roomProps;
+    }
+
+    public void setRoomProps(String roomProps) {
+        this.roomProps = roomProps;
+    }
+
+    /** 头饰中文名，用于页面展示 */
+    public String getAccessoryText() {
+        if (accessory == null) {
+            return "无";
+        }
+        switch (accessory) {
+            case "bow":
+                return "蝴蝶结";
+            case "beret":
+                return "贝雷帽";
+            case "straw":
+                return "小草帽";
+            case "glasses":
+                return "圆框眼镜";
+            case "wreath":
+                return "花环";
+            case "star":
+                return "星星发夹";
+            default:
+                return "无";
+        }
     }
 
     public String getStatus() {

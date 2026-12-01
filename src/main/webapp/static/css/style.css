@@ -720,6 +720,55 @@ a.note:hover { text-decoration: none; }
 .swatch-forest { background: linear-gradient(135deg, #cfe0c2, #8fae7c); }
 .swatch-night { background: linear-gradient(135deg, #4a4863, #8a7ba3); }
 
+/* 宠物装扮 */
+.dress-form { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.dress-row { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+.dress-label {
+    width: 38px;
+    flex: none;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    padding-top: 5px;
+}
+.chip-list, .color-list { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+.chip, .color-chip { position: relative; cursor: pointer; }
+.chip input, .color-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip span {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line-strong);
+    background: #fffdf7;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    transition: .15s;
+}
+.chip input:checked + span {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+    color: var(--brand-dark);
+    box-shadow: 0 0 0 3px rgba(201, 130, 92, .10);
+}
+.dot {
+    display: inline-block;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 2px solid #fffdf7;
+    box-shadow: 0 0 0 1.5px var(--line-strong);
+    transition: .15s;
+}
+.color-chip input:checked + .dot {
+    box-shadow: 0 0 0 2.5px var(--brand), 0 0 0 6px rgba(201, 130, 92, .12);
+}
+.dot-peach { background: #f2a68a; }
+.dot-mint { background: #9ccfb8; }
+.dot-sky { background: #8fb8e8; }
+.dot-butter { background: #f2d27a; }
+.dot-lavender { background: #b9a7d6; }
+.dot-red { background: #d96b5f; }
+
 /* 成就墙 */
 .ach {
     display: flex;
