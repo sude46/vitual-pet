@@ -8,9 +8,13 @@ import com.petdiary.service.SpeciesService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class SpeciesServiceImpl implements SpeciesService {
+
+    private static final Set<String> MODEL_KEYS = Set.of(
+            "cat", "dog", "rabbit", "fox", "penguin", "hamster", "corgi", "panda", "chinchilla");
 
     private final PetSpeciesMapper speciesMapper;
     private final PetMapper petMapper;
@@ -44,7 +48,6 @@ public class SpeciesServiceImpl implements SpeciesService {
         }
         speciesMapper.insert(species);
     }
-
     @Override
     public void update(PetSpecies species) {
         validate(species);
@@ -61,6 +64,11 @@ public class SpeciesServiceImpl implements SpeciesService {
         checkRange(species.getInitHunger(), "初始饥饿值");
         checkRange(species.getInitMood(), "初始心情值");
         checkRange(species.getInitHealth(), "初始健康值");
+        if (species.getModelKey() == null || species.getModelKey().isBlank()) {
+            species.setModelKey("cat");
+        } else if (!MODEL_KEYS.contains(species.getModelKey())) {
+            throw new BizException("3D 模型标识不合法");
+        }
     }
 
     private void checkRange(Integer value, String label) {

@@ -9,6 +9,7 @@ public class PetSpecies {
 
     private Long id;
     private String name;
+    private String modelKey;
     private String description;
     private Integer initHunger;
     private Integer initMood;
@@ -31,6 +32,14 @@ public class PetSpecies {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getModelKey() {
+        return modelKey;
+    }
+
+    public void setModelKey(String modelKey) {
+        this.modelKey = modelKey;
     }
 
     public String getDescription() {

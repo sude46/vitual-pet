@@ -13,6 +13,20 @@
                 <input type="text" name="name" required maxlength="50">
             </div>
             <div class="field">
+                <label>3D 模型</label>
+                <select name="modelKey">
+                    <option value="cat" selected>猫</option>
+                    <option value="dog">狗</option>
+                    <option value="rabbit">兔</option>
+                    <option value="fox">狐</option>
+                    <option value="penguin">企鹅</option>
+                    <option value="hamster">仓鼠</option>
+                    <option value="corgi">柯基</option>
+                    <option value="panda">熊猫</option>
+                    <option value="chinchilla">龙猫</option>
+                </select>
+            </div>
+            <div class="field">
                 <label>初始饥饿</label>
                 <input type="number" name="initHunger" value="80" min="0" max="100" required>
             </div>
@@ -79,6 +93,20 @@
                                 <div class="field">
                                     <label>名称</label>
                                     <input type="text" name="name" value="${fn:escapeXml(s.name)}" required maxlength="50">
+                                </div>
+                                <div class="field">
+                                    <label>3D 模型</label>
+                                    <select name="modelKey">
+                                        <option value="cat" ${s.modelKey == 'cat' ? 'selected' : ''}>猫</option>
+                                        <option value="dog" ${s.modelKey == 'dog' ? 'selected' : ''}>狗</option>
+                                        <option value="rabbit" ${s.modelKey == 'rabbit' ? 'selected' : ''}>兔</option>
+                                        <option value="fox" ${s.modelKey == 'fox' ? 'selected' : ''}>狐</option>
+                                        <option value="penguin" ${s.modelKey == 'penguin' ? 'selected' : ''}>企鹅</option>
+                                        <option value="hamster" ${s.modelKey == 'hamster' ? 'selected' : ''}>仓鼠</option>
+                                        <option value="corgi" ${s.modelKey == 'corgi' ? 'selected' : ''}>柯基</option>
+                                        <option value="panda" ${s.modelKey == 'panda' ? 'selected' : ''}>熊猫</option>
+                                        <option value="chinchilla" ${s.modelKey == 'chinchilla' ? 'selected' : ''}>龙猫</option>
+                                    </select>
                                 </div>
                                 <div class="field">
                                     <label>初始饥饿</label>

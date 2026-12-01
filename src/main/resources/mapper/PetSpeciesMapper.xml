@@ -6,6 +6,7 @@
     <resultMap id="BaseMap" type="PetSpecies">
         <id property="id" column="id"/>
         <result property="name" column="name"/>
+        <result property="modelKey" column="model_key"/>
         <result property="description" column="description"/>
         <result property="initHunger" column="init_hunger"/>
         <result property="initMood" column="init_mood"/>
@@ -28,13 +29,14 @@
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO pet_species (name, description, init_hunger, init_mood, init_health, image_path, enabled)
-        VALUES (#{name}, #{description}, #{initHunger}, #{initMood}, #{initHealth}, #{imagePath}, #{enabled})
+        INSERT INTO pet_species (name, model_key, description, init_hunger, init_mood, init_health, image_path, enabled)
+        VALUES (#{name}, #{modelKey}, #{description}, #{initHunger}, #{initMood}, #{initHealth}, #{imagePath}, #{enabled})
     </insert>
 
     <update id="update">
         UPDATE pet_species
         SET name = #{name},
+            model_key = #{modelKey},
             description = #{description},
             init_hunger = #{initHunger},
             init_mood = #{initMood},

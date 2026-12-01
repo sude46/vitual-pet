@@ -50,6 +50,7 @@ CREATE TABLE `user` (
 CREATE TABLE pet_species (
   id          BIGINT       NOT NULL AUTO_INCREMENT,
   name        VARCHAR(50)  NOT NULL,
+  model_key   VARCHAR(30)  NOT NULL DEFAULT 'cat',
   description VARCHAR(500) NOT NULL DEFAULT '',
   init_hunger INT          NOT NULL DEFAULT 80,
   init_mood   INT          NOT NULL DEFAULT 80,
@@ -213,10 +214,16 @@ INSERT INTO `user` (username, password, nickname, role, status) VALUES
 ('bob',   '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d$f51f91bc566e602f38351626c33bba62c4ca633052b1b3c4c2518657fcfba6a0', '小博', 'USER', 1);
 
 -- 宠物种类
-INSERT INTO pet_species (name, description, init_hunger, init_mood, init_health, image_path, enabled) VALUES
-('星尘猫', '爱看星星的小猫，性格安静，被抚摸时会发出呼噜声。', 80, 80, 80, 'static/img/species-cat.svg', 1),
-('云朵犬', '像一团会走路的云，精力旺盛，最喜欢的运动是追着自己的尾巴。', 70, 85, 80, 'static/img/species-dog.svg', 1),
-('棉花兔', '软乎乎的兔子，胆子小但很黏人，饿了会轻轻蹭你的手。', 85, 70, 75, 'static/img/species-rabbit.svg', 1);
+INSERT INTO pet_species (name, model_key, description, init_hunger, init_mood, init_health, image_path, enabled) VALUES
+('星尘猫', 'cat', '爱看星星的小猫，性格安静，被抚摸时会发出呼噜声。', 80, 80, 80, 'static/img/species-cat.svg', 1),
+('云朵犬', 'dog', '像一团会走路的云，精力旺盛，最喜欢的运动是追着自己的尾巴。', 70, 85, 80, 'static/img/species-dog.svg', 1),
+('棉花兔', 'rabbit', '软乎乎的兔子，胆子小但很黏人，饿了会轻轻蹭你的手。', 85, 70, 75, 'static/img/species-rabbit.svg', 1),
+('赤狐', 'fox', '火红尾巴的小狐狸，机灵又爱撒娇，喜欢躲在窗边晒太阳。', 75, 80, 80, 'static/img/species-fox.svg', 1),
+('冰川企鹅', 'penguin', '走路一摇一摆的小企鹅，怕热，最喜欢趴在冰凉的地板上。', 80, 75, 85, 'static/img/species-penguin.svg', 1),
+('金丝仓鼠', 'hamster', '圆滚滚的仓鼠，腮帮子能塞下好多零食，夜里最活跃。', 90, 75, 70, 'static/img/species-hamster.svg', 1),
+('短腿柯基', 'corgi', '小短腿跑得飞快，屁股一扭一扭，热情得像个小太阳。', 75, 90, 80, 'static/img/species-corgi.svg', 1),
+('竹林熊猫', 'panda', '慢吞吞的熊猫，最爱抱着竹子打滚，对什么都很好奇。', 85, 70, 85, 'static/img/species-panda.svg', 1),
+('银斑龙猫', 'chinchilla', '毛茸茸的龙猫，胆子很小，洗澡时会在浴沙里滚来滚去。', 80, 70, 80, 'static/img/species-chinchilla.svg', 1);
 
 -- 道具
 INSERT INTO item (name, description, hunger_delta, mood_delta, health_delta, image_path, on_shelf) VALUES

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">
+  <defs>
+    <linearGradient id="hm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe3a8"/>
+      <stop offset="1" stop-color="#f2b95c"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="120" cy="160" rx="54" ry="9" fill="#e9eefc"/>
+  <circle cx="90" cy="62" r="14" fill="#f2b95c"/>
+  <circle cx="150" cy="62" r="14" fill="#f2b95c"/>
+  <circle cx="90" cy="62" r="8" fill="#ffd9c0"/>
+  <circle cx="150" cy="62" r="8" fill="#ffd9c0"/>
+  <circle cx="120" cy="100" r="55" fill="url(#hm)"/>
+  <circle cx="102" cy="94" r="6" fill="#4a3b2f"/>
+  <circle cx="138" cy="94" r="6" fill="#4a3b2f"/>
+  <circle cx="104" cy="92" r="2" fill="#fff"/>
+  <circle cx="140" cy="92" r="2" fill="#fff"/>
+  <ellipse cx="120" cy="110" rx="6" ry="5" fill="#7a4b2a"/>
+  <path d="M110 118 Q120 126 130 118" stroke="#7a4b2a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="82" cy="112" rx="14" ry="12" fill="#ffd9c0" opacity=".75"/>
+  <ellipse cx="158" cy="112" rx="14" ry="12" fill="#ffd9c0" opacity=".75"/>
+</svg>
