@@ -126,7 +126,7 @@ public class PetController {
 
     @PostMapping("/{id}/dress")
     public String dress(@PathVariable Long id,
-                        @RequestParam(required = false) String accessory,
+                        @RequestParam(required = false) String[] accessory,
                         @RequestParam(required = false) String collar,
                         @RequestParam(required = false) String[] props,
                         HttpSession session, RedirectAttributes ra) {

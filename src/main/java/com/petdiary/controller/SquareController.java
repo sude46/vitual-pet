@@ -1,5 +1,7 @@
 package com.petdiary.controller;
 
+import com.petdiary.entity.Pet;
+import com.petdiary.exception.BizException;
 import com.petdiary.service.JournalService;
 import com.petdiary.service.PetService;
 import com.petdiary.util.PageResult;
@@ -7,6 +9,7 @@ import com.petdiary.entity.OwnerJournal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
@@ -28,5 +31,16 @@ public class SquareController {
         model.addAttribute("page", result);
         model.addAttribute("pets", petService.listPublic());
         return "square";
+    }
+
+    /** 公开宠物详情：只允许查看主动公开的宠物 */
+    @GetMapping("/square/pet/{id}")
+    public String publicPet(@PathVariable Long id, Model model) {
+        Pet pet = petService.get(id);
+        if (pet == null || pet.getIsPublic() == null || pet.getIsPublic() != 1) {
+            throw new BizException("这只宠物还没有公开");
+        }
+        model.addAttribute("pet", pet);
+        return "pet/public-detail";
     }
 }

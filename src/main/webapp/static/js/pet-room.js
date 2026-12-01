@@ -398,9 +398,12 @@
     };
 
     /* 头饰 + 项圈 + 等级皇冠 */
-    function addAccessories(pet, level, accessory, collar) {
+    function addAccessories(pet, level, accessoryCsv, collar) {
         var group = pet.group;
         var headY = pet.headY;
+        var accList = (accessoryCsv || '').split(',').filter(function (v) {
+            return v && v !== 'none';
+        });
 
         // 项圈与名牌
         var collarMat = mat(COLLAR_COLORS[collar] || COLLAR_COLORS.peach, {roughness: 0.75});
@@ -408,13 +411,13 @@
         collarMesh.rotation.x = Math.PI / 2;
         collarMesh.position.set(0, 0.98, 0.04);
         group.add(collarMesh);
-        var tag = mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.018, 16), mat(0xf0c04e, {metalness: 0.4, roughness: 0.35}), false);
+        var tag = mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.018, 16), mat(0xf0c04e, {metalness: 0.4, roughness: 0.35}), false);
         tag.rotation.x = Math.PI / 2;
-        tag.position.set(0, 0.88, 0.3);
+        tag.position.set(0.16, 0.88, 0.27);
         group.add(tag);
 
-        // 等级皇冠（未戴头饰时）
-        if (level >= 5 && (!accessory || accessory === 'none')) {
+        // 等级皇冠（没有佩戴任何装饰时）
+        if (level >= 5 && accList.length === 0) {
             var gold = mat(0xf0c04e, {metalness: 0.35, roughness: 0.35});
             var crown = new THREE.Group();
             var band = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.09, 18, 1, true), gold);
@@ -430,67 +433,173 @@
             group.add(crown);
         }
 
-        if (!accessory || accessory === 'none') {
-            return;
-        }
-        if (accessory === 'bow') {
-            var pink = mat(0xef7f9e, {roughness: 0.8});
-            [-1, 1].forEach(function (side) {
-                var wing = mesh(new THREE.SphereGeometry(0.11, 16, 12), pink);
-                wing.scale.set(1, 0.68, 0.55);
-                wing.position.set(side * 0.115, headY + 0.31, 0.17);
-                wing.rotation.z = side * 0.4;
-                group.add(wing);
-            });
-            var knot = mesh(new THREE.SphereGeometry(0.052, 12, 10), pink, false);
-            knot.position.set(0, headY + 0.31, 0.18);
-            group.add(knot);
-        } else if (accessory === 'beret') {
-            var beret = mesh(new THREE.SphereGeometry(0.3, 18, 12), mat(0xd98e6a, {roughness: 0.85}));
-            beret.scale.set(1, 0.42, 1);
-            beret.position.set(0.07, headY + 0.3, 0.01);
-            beret.rotation.z = -0.12;
-            group.add(beret);
-            var stem = mesh(new THREE.CylinderGeometry(0.025, 0.02, 0.07, 10), mat(0xc47a57), false);
-            stem.position.set(0.07, headY + 0.42, 0.01);
-            group.add(stem);
-        } else if (accessory === 'straw') {
-            var strawMat = mat(0xe3bd76, {roughness: 0.9});
-            var brim = mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.035, 24), strawMat);
-            brim.position.set(0, headY + 0.3, 0.02);
-            var top = mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.16, 20), strawMat);
-            top.position.set(0, headY + 0.39, 0.02);
-            var ribbon = mesh(new THREE.CylinderGeometry(0.285, 0.285, 0.05, 20, 1, true), mat(0xe08b86));
-            ribbon.position.set(0, headY + 0.33, 0.02);
-            group.add(brim, top, ribbon);
-        } else if (accessory === 'glasses') {
-            var dark = mat(0x584a3f, {roughness: 0.5});
-            [-1, 1].forEach(function (side) {
-                var ring = mesh(new THREE.TorusGeometry(0.085, 0.013, 8, 24), dark, false);
-                ring.position.set(side * 0.145, headY + 0.07, 0.335);
-                group.add(ring);
-            });
-            var bridge = mesh(new THREE.BoxGeometry(0.07, 0.014, 0.014), dark, false);
-            bridge.position.set(0, headY + 0.075, 0.335);
-            group.add(bridge);
-        } else if (accessory === 'wreath') {
-            var wreath = mesh(new THREE.TorusGeometry(0.29, 0.038, 10, 30), mat(0x7fae74));
-            wreath.rotation.x = Math.PI / 2;
-            wreath.position.set(0, headY + 0.24, 0.03);
-            group.add(wreath);
-            var flowerColors = [0xf6b3c6, 0xfff3c4, 0xd9c2ea, 0xf6b3c6, 0xfff3c4];
-            for (var f = 0; f < 5; f++) {
-                var fa = f / 5 * Math.PI * 2;
-                var flower = mesh(new THREE.SphereGeometry(0.055, 10, 8), mat(flowerColors[f]), false);
-                flower.position.set(Math.cos(fa) * 0.29, headY + 0.28, Math.sin(fa) * 0.29 + 0.03);
-                group.add(flower);
+        accList.forEach(function (accessory) {
+            if (accessory === 'bow') {
+                var pink = mat(0xef7f9e, {roughness: 0.8});
+                [-1, 1].forEach(function (side) {
+                    var wing = mesh(new THREE.SphereGeometry(0.11, 16, 12), pink);
+                    wing.scale.set(1, 0.68, 0.55);
+                    wing.position.set(side * 0.115, headY + 0.31, 0.17);
+                    wing.rotation.z = side * 0.4;
+                    group.add(wing);
+                });
+                var knot = mesh(new THREE.SphereGeometry(0.052, 12, 10), pink, false);
+                knot.position.set(0, headY + 0.31, 0.18);
+                group.add(knot);
+            } else if (accessory === 'beret') {
+                var beret = mesh(new THREE.SphereGeometry(0.3, 18, 12), mat(0xd98e6a, {roughness: 0.85}));
+                beret.scale.set(1, 0.42, 1);
+                beret.position.set(0.07, headY + 0.3, 0.01);
+                beret.rotation.z = -0.12;
+                group.add(beret);
+                var stem = mesh(new THREE.CylinderGeometry(0.025, 0.02, 0.07, 10), mat(0xc47a57), false);
+                stem.position.set(0.07, headY + 0.42, 0.01);
+                group.add(stem);
+            } else if (accessory === 'straw') {
+                var strawMat = mat(0xe3bd76, {roughness: 0.9});
+                var brim = mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.035, 24), strawMat);
+                brim.position.set(0, headY + 0.3, 0.02);
+                var top = mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.16, 20), strawMat);
+                top.position.set(0, headY + 0.39, 0.02);
+                var ribbon = mesh(new THREE.CylinderGeometry(0.285, 0.285, 0.05, 20, 1, true), mat(0xe08b86));
+                ribbon.position.set(0, headY + 0.33, 0.02);
+                group.add(brim, top, ribbon);
+            } else if (accessory === 'glasses') {
+                var dark = mat(0x584a3f, {roughness: 0.5});
+                [-1, 1].forEach(function (side) {
+                    var ring = mesh(new THREE.TorusGeometry(0.085, 0.013, 8, 24), dark, false);
+                    ring.position.set(side * 0.145, headY + 0.07, 0.335);
+                    group.add(ring);
+                });
+                var bridge = mesh(new THREE.BoxGeometry(0.07, 0.014, 0.014), dark, false);
+                bridge.position.set(0, headY + 0.075, 0.335);
+                group.add(bridge);
+            } else if (accessory === 'sunglasses') {
+                var black = mat(0x2f2a28, {roughness: 0.35});
+                [-1, 1].forEach(function (side) {
+                    var lens = mesh(new THREE.BoxGeometry(0.18, 0.09, 0.03), black, false);
+                    lens.position.set(side * 0.145, headY + 0.07, 0.335);
+                    group.add(lens);
+                });
+                var nose = mesh(new THREE.BoxGeometry(0.08, 0.016, 0.016), black, false);
+                nose.position.set(0, headY + 0.075, 0.34);
+                group.add(nose);
+            } else if (accessory === 'wreath') {
+                var wreath = mesh(new THREE.TorusGeometry(0.29, 0.038, 10, 30), mat(0x7fae74));
+                wreath.rotation.x = Math.PI / 2;
+                wreath.position.set(0, headY + 0.24, 0.03);
+                group.add(wreath);
+                var flowerColors = [0xf6b3c6, 0xfff3c4, 0xd9c2ea, 0xf6b3c6, 0xfff3c4];
+                for (var f = 0; f < 5; f++) {
+                    var fa = f / 5 * Math.PI * 2;
+                    var flower = mesh(new THREE.SphereGeometry(0.055, 10, 8), mat(flowerColors[f]), false);
+                    flower.position.set(Math.cos(fa) * 0.29, headY + 0.28, Math.sin(fa) * 0.29 + 0.03);
+                    group.add(flower);
+                }
+            } else if (accessory === 'star') {
+                var starMesh = mesh(new THREE.OctahedronGeometry(0.085, 0), mat(0xf0c04e, {metalness: 0.4, roughness: 0.3}), false);
+                starMesh.position.set(0.2, headY + 0.3, 0.16);
+                starMesh.rotation.z = 0.35;
+                group.add(starMesh);
+            } else if (accessory === 'party') {
+                var cone = mesh(new THREE.ConeGeometry(0.2, 0.4, 18), mat(0x8fb8e8));
+                cone.position.set(0, headY + 0.52, 0.02);
+                var pom = mesh(new THREE.SphereGeometry(0.05, 12, 10), mat(0xf6b3c6), false);
+                pom.position.set(0, headY + 0.73, 0.02);
+                group.add(cone, pom);
+            } else if (accessory === 'halo') {
+                var haloMat = new THREE.MeshStandardMaterial({
+                    color: 0xf7d98f, emissive: 0x8a6a2f, emissiveIntensity: 0.4, roughness: 0.4
+                });
+                var halo = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.025, 10, 32), haloMat);
+                halo.rotation.x = Math.PI / 2;
+                halo.position.set(0, headY + 0.52, 0.02);
+                group.add(halo);
+            } else if (accessory === 'earmuffs') {
+                var muffMat = mat(0xf0a3b5, {roughness: 0.85});
+                [-1, 1].forEach(function (side) {
+                    var muff = mesh(new THREE.SphereGeometry(0.12, 14, 10), muffMat);
+                    muff.position.set(side * 0.33, headY + 0.02, 0.02);
+                    group.add(muff);
+                });
+                var arch = mesh(new THREE.TorusGeometry(0.33, 0.025, 8, 24, Math.PI), muffMat);
+                arch.position.set(0, headY + 0.05, 0.02);
+                group.add(arch);
+            } else if (accessory === 'bell') {
+                var bell = mesh(new THREE.SphereGeometry(0.07, 14, 12), mat(0xf0c04e, {metalness: 0.4, roughness: 0.3}));
+                bell.position.set(0, 0.85, 0.3);
+                var bellTop = mesh(new THREE.CylinderGeometry(0.025, 0.02, 0.05, 10), mat(0xd9a441), false);
+                bellTop.position.set(0, 0.92, 0.3);
+                group.add(bell, bellTop);
+            } else if (accessory === 'scarf') {
+                var scarfMat = mat(0xd96b5f, {roughness: 0.9});
+                var scarf = mesh(new THREE.TorusGeometry(0.3, 0.062, 10, 28), scarfMat);
+                scarf.rotation.x = Math.PI / 2;
+                scarf.position.set(0, 0.97, 0.03);
+                var tail = mesh(new THREE.BoxGeometry(0.12, 0.28, 0.035), scarfMat);
+                tail.position.set(0.12, 0.8, 0.25);
+                tail.rotation.z = 0.25;
+                group.add(scarf, tail);
+            } else if (accessory === 'bowtie') {
+                var tieMat = mat(0x8f4a5c, {roughness: 0.7});
+                [-1, 1].forEach(function (side) {
+                    var part = mesh(new THREE.ConeGeometry(0.07, 0.14, 4), tieMat, false);
+                    part.rotation.z = side * Math.PI / 2;
+                    part.position.set(side * 0.08, 0.87, 0.3);
+                    group.add(part);
+                });
+                var tieKnot = mesh(new THREE.BoxGeometry(0.05, 0.05, 0.04), tieMat, false);
+                tieKnot.position.set(0, 0.87, 0.3);
+                group.add(tieKnot);
+            } else if (accessory === 'medal') {
+                var ribbon = mesh(new THREE.BoxGeometry(0.09, 0.13, 0.02), mat(0xd96b5f), false);
+                ribbon.position.set(0, 0.82, 0.33);
+                var medal = mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 20), mat(0xf0c04e, {metalness: 0.45, roughness: 0.3}), false);
+                medal.rotation.x = Math.PI / 2;
+                medal.position.set(0, 0.74, 0.35);
+                group.add(ribbon, medal);
+            } else if (accessory === 'cape') {
+                var capeMat = new THREE.MeshStandardMaterial({
+                    color: 0xa84e5c, roughness: 0.85, side: THREE.DoubleSide
+                });
+                var cape = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.52), capeMat);
+                cape.position.set(0, 0.72, -0.3);
+                cape.rotation.x = -0.12;
+                group.add(cape);
+            } else if (accessory === 'wings') {
+                var wingMat = mat(0xfffdf7, {roughness: 0.7, transparent: true, opacity: 0.92});
+                [-1, 1].forEach(function (side) {
+                    var w = mesh(new THREE.SphereGeometry(0.19, 16, 12), wingMat);
+                    w.scale.set(1, 0.62, 0.26);
+                    w.position.set(side * 0.3, 0.96, -0.24);
+                    w.rotation.z = side * 0.55;
+                    group.add(w);
+                });
+            } else if (accessory === 'backpack') {
+                var pack = mesh(new THREE.BoxGeometry(0.32, 0.34, 0.16), mat(0x8fa9c9));
+                pack.position.set(0, 0.78, -0.35);
+                var handle = mesh(new THREE.TorusGeometry(0.07, 0.015, 6, 16, Math.PI), mat(0x6d8bab), false);
+                handle.position.set(0, 0.97, -0.38);
+                group.add(pack, handle);
+            } else if (accessory === 'bib') {
+                var bib = mesh(new THREE.BoxGeometry(0.27, 0.22, 0.025), mat(0xa9d8c6, {roughness: 0.9}));
+                bib.position.set(0, 0.79, 0.35);
+                var bibHeart = mesh(new THREE.CircleGeometry(0.035, 16), mat(0xf3b39a), false);
+                bibHeart.position.set(0, 0.79, 0.365);
+                group.add(bib, bibHeart);
+            } else if (accessory === 'flower') {
+                var petalColors = [0xf6b3c6, 0xfff3c4, 0xf6b3c6, 0xfff3c4];
+                for (var p = 0; p < 4; p++) {
+                    var pa = p / 4 * Math.PI * 2;
+                    var petal = mesh(new THREE.SphereGeometry(0.045, 10, 8), mat(petalColors[p]), false);
+                    petal.position.set(0.27 + Math.cos(pa) * 0.04, headY + 0.15, 0.12 + Math.sin(pa) * 0.04);
+                    group.add(petal);
+                }
+                var core = mesh(new THREE.SphereGeometry(0.03, 10, 8), mat(0xf0c04e), false);
+                core.position.set(0.27, headY + 0.15, 0.12);
+                group.add(core);
             }
-        } else if (accessory === 'star') {
-            var starMesh = mesh(new THREE.OctahedronGeometry(0.085, 0), mat(0xf0c04e, {metalness: 0.4, roughness: 0.3}), false);
-            starMesh.position.set(0.2, headY + 0.3, 0.16);
-            starMesh.rotation.z = 0.35;
-            group.add(starMesh);
-        }
+        });
     }
 
     /* 小屋摆件（挂到房间组内，跟随房间缩放） */
@@ -538,7 +647,7 @@
         }
     }
 
-    /* 宠物名字门牌 */
+    /* 宠物名字门牌：木质挂牌 + 吊绳 */
     function addNameplate(parent, name) {
         if (!name) {
             return;
@@ -547,38 +656,79 @@
         canvas.width = 1024;
         canvas.height = 320;
         var ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#fff8e8';
-        ctx.strokeStyle = '#c9825c';
+
+        // 木牌底
+        var wood = ctx.createLinearGradient(0, 0, 0, 320);
+        wood.addColorStop(0, '#d3a171');
+        wood.addColorStop(0.55, '#c08b58');
+        wood.addColorStop(1, '#a97446');
+        ctx.fillStyle = wood;
+        ctx.strokeStyle = '#8a5b36';
         ctx.lineWidth = 14;
         if (ctx.roundRect) {
             ctx.beginPath();
-            ctx.roundRect(18, 18, 988, 284, 52);
+            ctx.roundRect(18, 18, 988, 284, 46);
             ctx.fill();
             ctx.stroke();
         } else {
             ctx.fillRect(18, 18, 988, 284);
             ctx.strokeRect(18, 18, 988, 284);
         }
-        ctx.fillStyle = '#4b3d32';
+        // 木纹
+        ctx.strokeStyle = 'rgba(120, 78, 44, .18)';
+        ctx.lineWidth = 4;
+        for (var g = 0; g < 6; g++) {
+            ctx.beginPath();
+            ctx.moveTo(60, 70 + g * 38);
+            ctx.bezierCurveTo(300, 52 + g * 40, 700, 88 + g * 38, 960, 66 + g * 40);
+            ctx.stroke();
+        }
+
+        // 小爪印
+        ctx.fillStyle = 'rgba(255, 246, 228, .82)';
+        [[118, 150], [152, 132], [186, 132], [218, 152], [168, 190]].forEach(function (p, idx) {
+            ctx.beginPath();
+            ctx.arc(p[0], p[1], idx === 4 ? 25 : 15, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        // 文字
+        ctx.fillStyle = '#fff6e6';
+        ctx.shadowColor = 'rgba(100, 60, 30, .45)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 3;
         var text = name + ' 的小屋';
-        var fontSize = 116;
+        var fontSize = 108;
         ctx.font = 'bold ' + fontSize + 'px "KaiTi", "楷体", serif';
-        while (fontSize > 56 && ctx.measureText(text).width > 880) {
+        while (fontSize > 54 && ctx.measureText(text).width > 690) {
             fontSize -= 8;
             ctx.font = 'bold ' + fontSize + 'px "KaiTi", "楷体", serif';
         }
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(text, 512, 168);
+        ctx.fillText(text, 600, 168);
+
         var texture = new THREE.CanvasTexture(canvas);
         texture.encoding = THREE.sRGBEncoding;
         texture.minFilter = THREE.LinearFilter;
         var plate = new THREE.Mesh(
-            new THREE.PlaneGeometry(1.56, 0.49),
+            new THREE.PlaneGeometry(1.5, 0.47),
             new THREE.MeshBasicMaterial({map: texture, transparent: true})
         );
-        plate.position.set(0, 2.28, -2.235);
+        plate.position.set(0.05, 2.24, -2.235);
         parent.add(plate);
+
+        // 吊绳与钉子
+        var ropeMat = mat(0xd8c3a5, {roughness: 0.9});
+        [-1, 1].forEach(function (side) {
+            var rope = mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.43, 6), ropeMat, false);
+            rope.position.set(side * 0.18, 2.57, -2.24);
+            rope.rotation.z = side * 1.01;
+            parent.add(rope);
+        });
+        var nail = mesh(new THREE.SphereGeometry(0.025, 10, 8), mat(0x8a6a4f, {metalness: 0.4}), false);
+        nail.position.set(0.05, 2.71, -2.24);
+        parent.add(nail);
     }
 
     /* ---------------- 场景 ---------------- */

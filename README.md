@@ -26,8 +26,8 @@ Java Web 课程设计项目，采用经典 **SSM（Spring + Spring MVC + MyBatis
 - 宠物种类浏览与领养（共 9 种，每人最多 3 只）
 - 3D 宠物小屋：首页展示、详情页可交互；宠物会呼吸、眨眼、走动、摇尾巴，喂食/玩耍/使用道具或点击时播放反应动画（WebGL 不可用时自动降级为插画）
 - 小屋布置：奶油 / 森林 / 星空三种主题，每个宠物独立保存
-- 宠物装扮：蝴蝶结、贝雷帽、小草帽、圆框眼镜、花环、星星发夹，6 种项圈颜色
-- 小屋摆件：小球、毛线球、相框、彩旗，可自由勾选；墙上自动挂宠物名字门牌
+- 宠物装扮：19 种装饰（蝴蝶结、贝雷帽、小草帽、花环、星星发夹、派对帽、光环、耳罩、耳边小花、圆框 / 墨镜、铃铛、围巾、领结、奖牌、披风、小翅膀、小书包、围兜），每只最多佩戴 4 件，另可选 6 种项圈颜色
+- 小屋摆件：小球、毛线球、相框、彩旗，可自由勾选；墙上挂木质宠物门牌
 - 成长系统：互动获得经验与亲密度，自动升级并解锁等级称号；9 级为“家人”
 - 成就墙：安家啦、长大了一岁、细心照料、手账作者、毛孩子之家、形影不离
 - 亲密度排行榜：按公开宠物的亲密度、等级排序，展示陪伴天数
@@ -37,7 +37,7 @@ Java Web 课程设计项目，采用经典 **SSM（Spring + Spring MVC + MyBatis
 - 内心日记：只读，以便签墙形式展示系统按规则生成的正文
 - 主人心得：新增 / 编辑 / 删除；公开后进入待审核
 - 我的图鉴：已领养种类、用过的道具、经历过的状态
-- 广场：查看审核通过的心得与主人公开的宠物，并可举报
+- 广场：查看审核通过的心得与主人公开的宠物，并可举报；公开宠物可进入只读详情页，查看它的 3D 小屋、当前装扮与成长数据
 - 导出：通过原生 Servlet 将一只宠物的三类日记与图鉴导出为单个 HTML 文件
 - 个人中心：修改昵称、修改密码
 
@@ -102,6 +102,7 @@ mysql -u petdiary -p --default-character-set=utf8mb4 petdiary -e "source sql/upg
 mysql -u petdiary -p --default-character-set=utf8mb4 petdiary -e "source sql/upgrade_v3_growth.sql"
 mysql -u petdiary -p --default-character-set=utf8mb4 petdiary -e "source sql/upgrade_v4_room.sql"
 mysql -u petdiary -p --default-character-set=utf8mb4 petdiary -e "source sql/upgrade_v5_dress.sql"
+mysql -u petdiary -p --default-character-set=utf8mb4 petdiary -e "source sql/upgrade_v6_multi_dress.sql"
 ```
 
 | 脚本 | 内容 |
@@ -110,6 +111,7 @@ mysql -u petdiary -p --default-character-set=utf8mb4 petdiary -e "source sql/upg
 | `upgrade_v3_growth.sql` | 等级 / 经验 / 亲密度、成就表与成就定义 |
 | `upgrade_v4_room.sql` | 3D 小屋主题字段 |
 | `upgrade_v5_dress.sql` | 宠物头饰、项圈颜色与小屋摆件字段 |
+| `upgrade_v6_multi_dress.sql` | 头饰升级为逗号分隔的多装饰字段（最多 4 件） |
 
 ## 5. 构建与运行
 
@@ -176,9 +178,9 @@ powershell -ExecutionPolicy Bypass -File scripts\run-tomcat.ps1
 - 使用 Three.js r149 在浏览器端用基础几何体拼装房间（地板、窗户、地毯、宠物床、食盆、绿植）和宠物，不依赖任何外部模型文件或 CDN，断网也能演示。
 - 9 种宠物共用一个骨架，通过 `pet_species.model_key` 切换耳朵、尾巴、配色和特征（企鹅的鳍与喙、熊猫的黑眼圈等）。
 - 小屋主题保存在 `pet.room_theme`：奶油（暖米色）、森林（浅绿 + 多一盆植物和蘑菇）、星空（深色墙 + 月亮星星 + 暖灯）。
-- 装扮保存在 `pet.accessory`、`pet.collar_color`、`pet.room_props`：头饰与项圈直接挂在宠物模型上，小球、毛线球、相框、彩旗放在房间里。
-- 墙上用 CanvasTexture 生成「昵称的小屋」门牌，同一种宠物也能区分主人。
-- 首页展示模式下宠物不再四处走动，而是面向镜头轻轻张望，方便展示头饰和项圈。
+- 装扮保存在 `pet.accessory`（逗号分隔，最多 4 件）、`pet.collar_color`、`pet.room_props`：装饰与项圈直接挂在宠物模型上，小球、毛线球、相框、彩旗放在房间里；前后端都会校验 4 件上限。
+- 墙上用 CanvasTexture 生成木质挂牌门牌（木纹、爪印、吊绳与钉子），比原来的白纸牌更贴合小屋。
+- 首页与宠物详情页都以展示模式面向镜头，方便看清装扮；公开宠物详情页复用同一套 3D 渲染。
 - 等级配饰会出现在 3D 模型上：5 级且未戴头饰时戴小皇冠。
 - 动画包括呼吸、眨眼、尾巴摆动、随机走动；点击小屋、喂食、玩耍、使用道具会触发跳跃、旋转和爱心粒子。
 - 属性状态会影响姿态：虚弱时趴下、饥饿时走得更慢。
@@ -203,7 +205,7 @@ powershell -ExecutionPolicy Bypass -File scripts\run-tomcat.ps1
 2. 宠物种类 → 领养 → 宠物主页喂食 / 玩耍 / 使用道具；
 3. 培养日记查看变化摘要并补写备注；切换内心日记查看只读文案；
 4. 宠物主页多互动几次，观察经验条与等级变化；打开“成长”查看成就墙；
-5. 切换奶油 / 森林 / 星空小屋主题，给宠物换头饰、项圈和摆件，观察 3D 变化与名字门牌；
+5. 切换奶油 / 森林 / 星空小屋主题，给宠物最多选 4 件装饰、项圈和摆件，保存后观察 3D 变化与木质门牌；再打开广场里的公开宠物详情页核对展示一致；
 6. 写一篇公开心得 → 管理员登录审核 → 广场可见；
 7. 广场举报 → 管理员处理举报；
 8. 查看亲密度排行榜；

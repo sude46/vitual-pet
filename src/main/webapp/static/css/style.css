@@ -325,7 +325,45 @@ textarea { min-height: 150px; resize: vertical; line-height: 1.8; font-family: v
 .pet-scene .scene-fallback { width: 100%; height: 100%; object-fit: contain; padding: 18px; }
 .scene-hint { text-align: center; color: var(--muted); margin-top: 10px; font-family: var(--hand); font-size: 14px; }
 .pet-scene-hero { height: 300px; }
+.pet-scene-detail { height: 300px; }
 .scene-caption { text-align: center; color: var(--ink-soft); font-size: 13.5px; margin-top: 10px; font-family: var(--hand); font-size: 15px; }
+
+/* 折叠面板：缩短详情页长度 */
+.fold {
+    background: #fffdf7;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow-soft);
+    overflow: hidden;
+}
+.fold > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 13px 18px;
+    font-weight: 800;
+    font-size: 14.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+}
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after {
+    content: "＋";
+    margin-left: auto;
+    color: var(--brand);
+    font-weight: 700;
+}
+.fold[open] > summary::after { content: "－"; }
+.fold > summary:hover { background: #fffaf1; }
+.fold-body { padding: 4px 18px 18px; border-top: 1px dashed var(--line); }
+.dress-sub { font-size: 13px; font-weight: 800; color: var(--ink-soft); }
+.note-clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
 
 /* 首页分区标题 */
 .section-head {

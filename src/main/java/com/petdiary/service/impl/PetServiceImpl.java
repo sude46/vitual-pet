@@ -79,7 +79,7 @@ public class PetServiceImpl implements PetService {
         pet.setLevel(1);
         pet.setIntimacy(5);
         pet.setRoomTheme("cream");
-        pet.setAccessory("none");
+        pet.setAccessory("");
         pet.setCollarColor("peach");
         pet.setRoomProps("");
         pet.setStatus(StatusUtil.derive(species.getInitHunger(), species.getInitMood(), species.getInitHealth()));
@@ -238,22 +238,41 @@ public class PetServiceImpl implements PetService {
     }
 
     private static final java.util.Set<String> ACCESSORIES = java.util.Set.of(
-            "none", "bow", "beret", "straw", "glasses", "wreath", "star");
+            "bow", "beret", "straw", "wreath", "star", "party", "halo", "earmuffs",
+            "glasses", "sunglasses", "bell", "scarf", "bowtie", "medal",
+            "cape", "wings", "backpack", "bib", "flower");
     private static final java.util.Set<String> COLLARS = java.util.Set.of(
             "peach", "mint", "sky", "butter", "lavender", "red");
     private static final java.util.Set<String> PROPS = java.util.Set.of(
             "ball", "yarn", "frame", "garland");
 
     @Override
-    public void updateDress(Long petId, Long userId, String accessory, String collar, String[] props) {
+    public void updateDress(Long petId, Long userId, String[] accessories, String collar, String[] props) {
         getForOwner(petId, userId);
-        String acc = accessory == null ? "none" : accessory;
         String col = collar == null ? "peach" : collar;
-        if (!ACCESSORIES.contains(acc)) {
-            throw new BizException("头饰不合法");
-        }
         if (!COLLARS.contains(col)) {
             throw new BizException("项圈颜色不合法");
+        }
+        java.util.List<String> accList = new java.util.ArrayList<>();
+        if (accessories != null) {
+            for (String raw : accessories) {
+                if (raw == null) {
+                    continue;
+                }
+                for (String code : raw.split(",")) {
+                    String acc = code.trim();
+                    if (acc.isEmpty() || "none".equals(acc) || accList.contains(acc)) {
+                        continue;
+                    }
+                    if (!ACCESSORIES.contains(acc)) {
+                        throw new BizException("装饰不合法");
+                    }
+                    accList.add(acc);
+                }
+            }
+        }
+        if (accList.size() > 4) {
+            throw new BizException("每只宠物最多佩戴 4 件装饰");
         }
         StringBuilder sb = new StringBuilder();
         if (props != null) {
@@ -271,7 +290,7 @@ public class PetServiceImpl implements PetService {
                 }
             }
         }
-        petMapper.updateDress(petId, acc, col, sb.toString());
+        petMapper.updateDress(petId, String.join(",", accList), col, sb.toString());
     }
 
     @Override

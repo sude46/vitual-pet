@@ -107,14 +107,15 @@
         <div class="grid cols-2">
             <c:forEach items="${pets}" var="p" end="3">
                 <div class="card pet-card">
-                    <div class="pet-thumb">
+                    <a class="pet-thumb" href="${ctx}/square/pet/${p.id}">
                         <c:if test="${not empty p.speciesImage}">
                             <img src="${ctx}/${p.speciesImage}" alt="${fn:escapeXml(p.speciesName)}">
                         </c:if>
-                    </div>
-                    <div class="pet-name"><c:out value="${p.nickname}"/></div>
+                    </a>
+                    <div class="pet-name"><a href="${ctx}/square/pet/${p.id}"><c:out value="${p.nickname}"/></a></div>
                     <div class="pet-meta"><c:out value="${p.speciesName}"/> · <c:out value="${p.ownerName}"/></div>
                     <div><span class="status-pill ${p.statusCss}">${p.statusText}</span></div>
+                    <div class="mini-stats"><span>${p.accessoryText}</span><span>${p.themeText}</span></div>
                 </div>
             </c:forEach>
             <c:if test="${empty pets}">

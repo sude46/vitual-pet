@@ -26,7 +26,7 @@ public interface PetService {
 
     void updateRoomTheme(Long petId, Long userId, String theme);
 
-    void updateDress(Long petId, Long userId, String accessory, String collar, String[] props);
+    void updateDress(Long petId, Long userId, String[] accessories, String collar, String[] props);
 
     List<Pet> listAll();
 
