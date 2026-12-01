@@ -1,0 +1,248 @@
+<%@ include file="/WEB-INF/views/common/header.jspf" %>
+<div class="page-head">
+    <div>
+        <h1><c:out value="${pet.nickname}"/> <span class="status-pill ${pet.statusCss}">${pet.statusText}</span></h1>
+        <div class="sub"><c:out value="${pet.speciesName}"/> · 领养于 ${fn:replace(pet.createTime, 'T', ' ')}</div>
+    </div>
+    <div class="flex">
+        <form method="post" action="${ctx}/pet/${pet.id}/public" class="inline-form">
+            <input type="hidden" name="_csrf" value="${csrfToken}">
+            <button class="btn btn-small" type="submit">
+                ${pet.isPublic == 1 ? '取消公开' : '公开宠物资料'}
+            </button>
+        </form>
+        <a class="btn btn-small" href="${ctx}/export/pet?petId=${pet.id}">导出养成记录</a>
+        <a class="btn btn-small btn-ghost" href="${ctx}/pet/list">返回列表</a>
+    </div>
+</div>
+
+<div class="grid cols-2">
+    <div class="card">
+        <div class="flex" style="align-items:flex-start;">
+            <div class="pet-thumb" style="width:180px;flex:none;">
+                <c:if test="${not empty pet.speciesImage}">
+                    <img src="${ctx}/${pet.speciesImage}" alt="${fn:escapeXml(pet.speciesName)}">
+                </c:if>
+            </div>
+            <div style="flex:1;">
+                <div class="stats">
+                    <div class="stat-row">
+                        <span class="label">饥饿值</span>
+                        <div class="bar bar-hunger"><i style="width:${pet.hunger}%"></i></div>
+                        <span class="value">${pet.hunger}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="label">心情值</span>
+                        <div class="bar bar-mood"><i style="width:${pet.mood}%"></i></div>
+                        <span class="value">${pet.mood}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="label">健康值</span>
+                        <div class="bar bar-health"><i style="width:${pet.health}%"></i></div>
+                        <span class="value">${pet.health}</span>
+                    </div>
+                </div>
+                <div class="muted mt-16">上次互动：${empty pet.lastInteractTime ? '暂无' : fn:replace(pet.lastInteractTime, 'T', ' ')}</div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+        <h3>和它互动</h3>
+        <div class="flex">
+            <form method="post" action="${ctx}/pet/${pet.id}/feed" class="inline-form">
+                <input type="hidden" name="_csrf" value="${csrfToken}">
+                <button class="btn btn-primary" type="submit">喂食</button>
+            </form>
+            <form method="post" action="${ctx}/pet/${pet.id}/play" class="inline-form">
+                <input type="hidden" name="_csrf" value="${csrfToken}">
+                <button class="btn" type="submit">玩耍</button>
+            </form>
+        </div>
+        <c:choose>
+            <c:when test="${empty items}">
+                <div class="alert alert-info mt-16" style="margin-bottom:0;">背包里暂时没有可用道具</div>
+            </c:when>
+            <c:otherwise>
+                <form class="form mt-16" method="post" action="${ctx}/pet/${pet.id}/item">
+                    <input type="hidden" name="_csrf" value="${csrfToken}">
+                    <div class="form-row">
+                        <div class="field">
+                            <label>使用道具</label>
+                            <select name="itemId" required>
+                                <c:forEach items="${items}" var="it">
+                                    <option value="${it.itemId}">
+                                        <c:out value="${it.itemName}"/>（剩 ${it.quantity}）
+                                    </option>
+                                </c:forEach>
+                            </select>
+                        </div>
+                        <div class="field" style="flex:none;justify-content:flex-end;">
+                            <label>&nbsp;</label>
+                            <button class="btn" type="submit">使用</button>
+                        </div>
+                    </div>
+                </form>
+            </c:otherwise>
+        </c:choose>
+    </div>
+
+    <div class="card">
+        <div class="page-head" style="margin-bottom:8px;">
+            <h3 style="margin:0;">最近一条内心日记</h3>
+            <span class="tag">只读</span>
+        </div>
+        <c:choose>
+            <c:when test="${empty innerPage.list}">
+                <div class="empty">它还没有写下心里话，等一次结算后再来看看</div>
+            </c:when>
+            <c:otherwise>
+                <c:set var="latest" value="${innerPage.list[0]}"/>
+                <p style="font-size:16px;margin:6px 0 10px;"><c:out value="${latest.content}"/></p>
+                <div class="muted">${fn:replace(latest.createTime, 'T', ' ')} · 规则 ${latest.ruleTag}</div>
+            </c:otherwise>
+        </c:choose>
+        <div class="divider"></div>
+        <div class="muted">内心日记由系统按属性和最近互动自动生成，任何用户都不能手写或修改正文。</div>
+    </div>
+</div>
+
+<div class="tabs">
+    <a class="${tab == 'care' ? 'active' : ''}" href="${ctx}/pet/${pet.id}?tab=care">培养日记</a>
+    <a class="${tab == 'inner' ? 'active' : ''}" href="${ctx}/pet/${pet.id}?tab=inner">内心日记</a>
+    <a class="${tab == 'journals' ? 'active' : ''}" href="${ctx}/pet/${pet.id}?tab=journals">主人心得</a>
+</div>
+
+<c:choose>
+    <c:when test="${tab == 'inner'}">
+        <div class="card tab-panel">
+            <div class="flex justify-between">
+                <h3>宠物内心日记</h3>
+                <span class="muted">共 ${innerPage.total} 条</span>
+            </div>
+            <c:choose>
+                <c:when test="${empty innerPage.list}">
+                    <div class="empty">暂无内心日记</div>
+                </c:when>
+                <c:otherwise>
+                    <ul class="timeline mt-16">
+                        <c:forEach items="${innerPage.list}" var="d">
+                            <li>
+                                <p style="margin:0;"><c:out value="${d.content}"/></p>
+                                <div class="time">${fn:replace(d.createTime, 'T', ' ')} · ${d.ruleTag}</div>
+                            </li>
+                        </c:forEach>
+                    </ul>
+                    <div class="pager">
+                        <c:if test="${innerPage.hasPrev}">
+                            <a href="${ctx}/pet/${pet.id}?tab=inner&page=${innerPage.page - 1}">上一页</a>
+                        </c:if>
+                        <span>第 ${innerPage.page} / ${innerPage.totalPages} 页</span>
+                        <c:if test="${innerPage.hasNext}">
+                            <a href="${ctx}/pet/${pet.id}?tab=inner&page=${innerPage.page + 1}">下一页</a>
+                        </c:if>
+                    </div>
+                </c:otherwise>
+            </c:choose>
+        </div>
+    </c:when>
+
+    <c:when test="${tab == 'journals'}">
+        <div class="card tab-panel">
+            <div class="flex justify-between">
+                <h3>主人心得</h3>
+                <a class="btn btn-small btn-primary" href="${ctx}/journal/new?petId=${pet.id}">写一篇</a>
+            </div>
+            <c:choose>
+                <c:when test="${empty journals}">
+                    <div class="empty">还没有为它写过心得</div>
+                </c:when>
+                <c:otherwise>
+                    <div class="grid mt-16">
+                        <c:forEach items="${journals}" var="j">
+                            <article class="card" style="box-shadow:none;">
+                                <div class="flex justify-between">
+                                    <h3><c:out value="${j.title}"/></h3>
+                                    <span class="tag">${j.auditText}</span>
+                                </div>
+                                <p style="white-space:pre-wrap;"><c:out value="${j.content}"/></p>
+                                <div class="flex justify-between">
+                                    <span class="muted">${fn:replace(j.updateTime, 'T', ' ')}</span>
+                                    <a class="btn btn-small" href="${ctx}/journal/edit/${j.id}">编辑</a>
+                                </div>
+                            </article>
+                        </c:forEach>
+                    </div>
+                </c:otherwise>
+            </c:choose>
+        </div>
+    </c:when>
+
+    <c:otherwise>
+        <div class="card tab-panel">
+            <div class="flex justify-between">
+                <h3>培养日记</h3>
+                <form class="inline-form" method="get" action="${ctx}/pet/${pet.id}">
+                    <input type="hidden" name="tab" value="care">
+                    <input type="date" name="date" value="${date}">
+                    <button class="btn btn-small" type="submit">按日期查看</button>
+                    <c:if test="${not empty date}">
+                        <a class="btn btn-small btn-ghost" href="${ctx}/pet/${pet.id}?tab=care">清除</a>
+                    </c:if>
+                </form>
+            </div>
+
+            <c:choose>
+                <c:when test="${not empty date}">
+                    <div class="muted mt-16">${date} 共 ${fn:length(dateDiaries)} 条记录</div>
+                    <c:set var="careList" value="${dateDiaries}"/>
+                    <c:set var="paged" value="false"/>
+                </c:when>
+                <c:otherwise>
+                    <div class="muted mt-16">共 ${carePage.total} 条记录，互动后自动生成</div>
+                    <c:set var="careList" value="${carePage.list}"/>
+                    <c:set var="paged" value="true"/>
+                </c:otherwise>
+            </c:choose>
+
+            <c:choose>
+                <c:when test="${empty careList}">
+                    <div class="empty">暂无培养日记</div>
+                </c:when>
+                <c:otherwise>
+                    <ul class="timeline mt-16">
+                        <c:forEach items="${careList}" var="d">
+                            <li>
+                                <div class="flex justify-between">
+                                    <span><span class="tag">${d.actionText}</span> <c:out value="${d.changeSummary}"/></span>
+                                    <span class="time">${fn:replace(d.createTime, 'T', ' ')}</span>
+                                </div>
+                                <c:if test="${not empty d.remark}">
+                                    <div class="muted" style="margin-top:4px;">备注：<c:out value="${d.remark}"/></div>
+                                </c:if>
+                                <form class="inline-form" method="post" action="${ctx}/pet/${pet.id}/remark" style="margin-top:6px;">
+                                    <input type="hidden" name="_csrf" value="${csrfToken}">
+                                    <input type="hidden" name="diaryId" value="${d.id}">
+                                    <input type="text" name="remark" value="${fn:escapeXml(d.remark)}"
+                                           placeholder="补写一句备注" maxlength="100" style="width:260px;">
+                                    <button class="btn btn-small" type="submit">保存备注</button>
+                                </form>
+                            </li>
+                        </c:forEach>
+                    </ul>
+                    <c:if test="${paged}">
+                        <div class="pager">
+                            <c:if test="${carePage.hasPrev}">
+                                <a href="${ctx}/pet/${pet.id}?tab=care&page=${carePage.page - 1}">上一页</a>
+                            </c:if>
+                            <span>第 ${carePage.page} / ${carePage.totalPages} 页</span>
+                            <c:if test="${carePage.hasNext}">
+                                <a href="${ctx}/pet/${pet.id}?tab=care&page=${carePage.page + 1}">下一页</a>
+                            </c:if>
+                        </div>
+                    </c:if>
+                </c:otherwise>
+            </c:choose>
+        </div>
+    </c:otherwise>
+</c:choose>
+<%@ include file="/WEB-INF/views/common/footer.jspf" %>
