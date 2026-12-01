@@ -144,4 +144,12 @@ public class Pet {
     public void setSpeciesImage(String speciesImage) {
         this.speciesImage = speciesImage;
     }
+
+    public String getStatusText() {
+        return com.petdiary.util.StatusUtil.text(status);
+    }
+
+    public String getStatusCss() {
+        return com.petdiary.util.StatusUtil.cssClass(status);
+    }
 }

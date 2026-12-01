@@ -46,9 +46,9 @@ public class AuthController {
             request.changeSessionId();
             session.setAttribute(WebUtil.SESSION_USER, user);
             if (user.isAdmin()) {
-                return "redirect:" + (isSafe(redirect) ? redirect : request.getContextPath() + "/admin/dashboard");
+                return "redirect:" + (isSafe(redirect) ? redirect : "/admin/dashboard");
             }
-            return "redirect:" + (isSafe(redirect) ? redirect : request.getContextPath() + "/");
+            return "redirect:" + (isSafe(redirect) ? redirect : "/");
         } catch (BizException e) {
             model.addAttribute("error", e.getMessage());
             model.addAttribute("username", username);

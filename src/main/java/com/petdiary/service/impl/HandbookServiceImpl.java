@@ -30,9 +30,13 @@ public class HandbookServiceImpl implements HandbookService {
     @Override
     public Map<String, List<Handbook>> grouped(Long userId) {
         Map<String, List<Handbook>> result = new LinkedHashMap<>();
+        List<Handbook> statuses = handbookMapper.findByUserAndType(userId, "STATUS");
+        for (Handbook item : statuses) {
+            item.setDisplayName(com.petdiary.util.StatusUtil.text(item.getRefKey()));
+        }
         result.put("SPECIES", handbookMapper.findByUserAndType(userId, "SPECIES"));
         result.put("ITEM", handbookMapper.findByUserAndType(userId, "ITEM"));
-        result.put("STATUS", handbookMapper.findByUserAndType(userId, "STATUS"));
+        result.put("STATUS", statuses);
         return result;
     }
 }

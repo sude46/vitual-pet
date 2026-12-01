@@ -117,4 +117,8 @@ public class OwnerJournal {
     public void setAuthorName(String authorName) {
         this.authorName = authorName;
     }
+
+    public String getAuditText() {
+        return com.petdiary.util.StatusUtil.auditText(auditStatus);
+    }
 }

@@ -99,4 +99,8 @@ public class CareDiary {
     public void setItemName(String itemName) {
         this.itemName = itemName;
     }
+
+    public String getActionText() {
+        return com.petdiary.util.StatusUtil.actionText(actionType);
+    }
 }

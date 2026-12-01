@@ -24,6 +24,13 @@ public class AuthInterceptor implements HandlerInterceptor {
             return true;
         }
         String target = request.getRequestURI();
+        String contextPath = request.getContextPath();
+        if (contextPath != null && !contextPath.isEmpty() && target.startsWith(contextPath)) {
+            target = target.substring(contextPath.length());
+        }
+        if (target.isEmpty()) {
+            target = "/";
+        }
         if (request.getQueryString() != null) {
             target = target + "?" + request.getQueryString();
         }

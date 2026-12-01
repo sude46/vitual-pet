@@ -27,7 +27,8 @@ work/
 temp/
 runlogs/
 
-# 上传的图片（运行期生成，不入库）
+# 本地运行目录（Tomcat base、上传文件）
+.runtime/
 uploads/
 
 # 系统
