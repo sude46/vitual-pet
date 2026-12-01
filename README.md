@@ -1,0 +1,163 @@
+# 虚拟宠物养成与日记系统
+
+Java Web 课程设计项目，采用经典 **SSM（Spring + Spring MVC + MyBatis）+ JSP** 实现，运行在 Tomcat 10.1。
+系统围绕“领养宠物—日常互动—自动结算—三类日记—图鉴收集—广场分享”的闭环展开，区分普通用户与管理员两种角色。
+
+## 1. 技术栈
+
+| 层次 | 技术 |
+| --- | --- |
+| 视图 | JSP、JSTL 3.0、原生 CSS、内联 SVG 插画 |
+| 控制层 | Spring MVC 6.2.19（注解 Controller） |
+| 业务层 | Spring 6.2.19（IoC、声明式事务、`@Scheduled`） |
+| 持久层 | MyBatis 3.5.16（Mapper 接口 + XML） |
+| 数据库 | MySQL 8.0（InnoDB、utf8mb4） |
+| 连接池 | HikariCP 5.0.1 |
+| Web 容器 | Tomcat 10.1.59（`jakarta.servlet`） |
+| 构建 | Maven 3.9、JDK 17 |
+
+> Tomcat 10 只支持 `jakarta.*` 命名空间，因此项目使用 Spring 6 + JSTL 3.0，而不是课本里 Spring 5 + `javax.servlet` 的旧组合。
+
+## 2. 功能清单
+
+### 2.1 用户端
+
+- 注册 / 登录 / 退出；注册后自动赠送两种基础道具
+- 宠物种类浏览与领养（每人最多 3 只）
+- 宠物主页：饥饿 / 心情 / 健康进度条、状态标签、最近一条内心日记
+- 互动：喂食、玩耍、使用背包道具；属性变化实时汇总
+- 培养日记：分页查看、按日期筛选、补写备注
+- 内心日记：只读，展示系统按规则生成的正文
+- 主人心得：新增 / 编辑 / 删除；公开后进入待审核
+- 我的图鉴：已领养种类、用过的道具、经历过的状态
+- 广场：查看审核通过的心得与主人公开的宠物，并可举报
+- 导出：通过原生 Servlet 将一只宠物的三类日记与图鉴导出为单个 HTML 文件
+- 个人中心：修改昵称、修改密码
+
+### 2.2 管理端（`/admin/login`）
+
+- 数据总览：用户数、宠物数、待审心得、未处理举报
+- 用户管理：分页、禁用 / 解禁、删除（级联清理宠物与日记）
+- 宠物种类管理：新增 / 编辑 / 上传图片 / 启停 / 删除
+- 道具管理：新增 / 编辑 / 上传图片 / 上下架 / 删除
+- 心得审核：待审 / 已通过 / 已驳回 / 全部，可填写驳回原因
+- 举报处理：标记已处理并填写备注
+- 宠物管理：查看全部宠物、删除（级联清理日记）
+- 培养日记 / 内心日记：分页查看与删除
+- 立即结算：手动触发一次全宠物结算，便于答辩演示
+
+## 3. 目录结构
+
+```
+virtual-pet
+├─ pom.xml
+├─ sql/init.sql                     # 建库、建账号、建表、演示数据
+├─ scripts/run-tomcat.ps1           # 使用独立 CATALINA_BASE 构建并启动
+└─ src/main
+   ├─ java/com/petdiary
+   │  ├─ controller/                # 页面与接口控制器
+   │  ├─ service / service.impl     # 业务层
+   │  ├─ mapper/                    # MyBatis Mapper 接口
+   │  ├─ entity/                    # 实体
+   │  ├─ interceptor/               # 登录拦截、管理员拦截
+   │  ├─ filter/                    # UTF-8 编码、CSRF Token
+   │  ├─ listener/                  # 启动初始化上传目录
+   │  ├─ servlet/                   # 原生导出 Servlet
+   │  └─ util/                      # 分页、密码、状态工具
+   ├─ resources
+   │  ├─ applicationContext.xml     # 根容器
+   │  ├─ spring-mvc.xml             # MVC 容器
+   │  ├─ mybatis-config.xml
+   │  ├─ jdbc.properties / app.properties
+   │  └─ mapper/                    # 11 个 Mapper XML
+   └─ webapp
+      ├─ WEB-INF/web.xml            # Listener、Filter、Servlet 注册
+      ├─ WEB-INF/views/             # JSP 页面
+      └─ static/                    # CSS 与 SVG 插画
+```
+
+## 4. 数据库初始化
+
+```powershell
+cd e:\virtual-pet
+cmd /c "mysql -u root -p --default-character-set=utf8mb4 < sql\init.sql"
+```
+
+脚本会创建数据库 `petdiary`、应用账号 `petdiary / PetDiary@2026`，以及 11 张表和演示数据。
+脚本可重复执行（开头会 DROP 并重建表）。
+
+## 5. 构建与运行
+
+### 方式一：脚本启动（推荐）
+
+```powershell
+cd e:\virtual-pet
+powershell -ExecutionPolicy Bypass -File scripts\run-tomcat.ps1
+```
+
+脚本会执行 Maven 打包，在 `.runtime/tomcat` 建立独立的 `CATALINA_BASE`，复制配置与 WAR 后前台启动 Tomcat。
+访问 <http://localhost:8080/petdiary/>。
+
+脚本顶部可修改 `CATALINA_HOME` 与 `JAVA_HOME`；默认值对应本机环境。
+
+### 方式二：IDEA + Smart Tomcat
+
+1. Maven 面板执行 `clean package`，得到 `target/petdiary.war`；
+2. Smart Tomcat 新增配置，Deployment directory 选择 `src/main/webapp`，Context path 填 `/petdiary`；
+3. 启动后访问 <http://localhost:8080/petdiary/>。
+
+> 注意：编译必须带 `-parameters`（`pom.xml` 已配置），否则 Spring 6 无法解析 `@RequestParam` 参数名。
+
+## 6. 演示账号
+
+| 角色 | 账号 | 密码 |
+| --- | --- | --- |
+| 管理员 | admin | 123456 |
+| 普通用户 | alice | 123456 |
+| 普通用户 | bob | 123456 |
+
+管理员入口：<http://localhost:8080/petdiary/admin/login>
+
+## 7. 关键设计说明
+
+### 7.1 三类日记区分
+
+- **培养日记**：由喂食、玩耍、使用道具、领养等动作自动生成，用户只能补写 100 字以内备注。
+- **内心日记**：只读，任何用户都不能手写正文；由定时结算按“规则标签”从模板表随机选取生成。
+- **主人心得**：用户自由撰写，与培养日记完全分离；公开后必须经管理员审核。
+
+### 7.2 属性与状态
+
+- 三项属性范围均为 0–100，所有变更统一做边界裁剪。
+- 状态优先级：健康 < 30 为虚弱；否则饥饿 < 30 为饥饿；否则心情 < 30 为低落；其余为正常。
+- 每次结算：饥饿 -5；若饥饿 < 30，心情与健康再各 -3。若一个结算间隔内有过互动，本轮不衰减。
+
+### 7.3 内心日记生成规则
+
+- 触发：本次结算属性或状态发生变化，或距该宠物上一条内心日记已超过一个结算间隔。
+- 标签优先级：虚弱 → 最近一次互动（喂食 / 玩耍 / 道具）→ 饥饿 → 心情 > 80 → 长时间未互动 → 正常。
+- 模板表 `inner_template` 按标签存放多条文案，生成时随机取一条。
+
+### 7.4 权限与安全
+
+- 会话保存登录用户，未登录访问受限路径由 `AuthInterceptor` 跳转登录；管理员路径由 `AdminInterceptor` 二次校验角色。
+- 所有写操作带 CSRF Token（`CsrfFilter` + 表单隐藏域）；文件上传表单把 Token 放在查询串上。
+- 密码使用“随机盐 + SHA-256”存储，格式为 `盐$哈希`。
+- 宠物 ID 统一做归属校验，不能操作他人宠物。
+- 上传限制：仅 jpg/png/gif，单文件 ≤ 2MB，随机文件名保存到容器外置目录。
+
+### 7.5 定时任务
+
+`SettlementServiceImpl` 上的 `@Scheduled` 每 5 分钟执行一次（间隔可通过 `app.properties` 的 `pet.settle.interval.ms` 调整），首次延迟 30 秒。
+后台“立即结算”按钮与定时任务调用同一套业务逻辑，仅用于演示。
+
+## 8. 演示路径建议
+
+1. 首页 → 注册新账号 → 自动赠送道具；
+2. 宠物种类 → 领养 → 宠物主页喂食 / 玩耍 / 使用道具；
+3. 培养日记查看变化摘要并补写备注；切换内心日记查看只读文案；
+4. 写一篇公开心得 → 管理员登录审核 → 广场可见；
+5. 广场举报 → 管理员处理举报；
+6. 个人主页导出 HTML 记录；
+7. 管理员后台“立即结算” → 回前台查看属性下降与新的内心日记；
+8. 管理员禁用用户、上下架道具、删除宠物等后台操作。
