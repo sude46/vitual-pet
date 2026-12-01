@@ -16,7 +16,7 @@
             </button>
         </form>
         <a class="btn btn-small" href="${ctx}/export/pet?petId=${pet.id}">导出记录</a>
-        <a class="btn btn-small btn-ghost" href="${ctx}/pet/list">返回</a>
+        <a class="btn btn-small btn-ghost" href="${ctx}/pet/list">返回我的宠物</a>
     </div>
 </div>
 
