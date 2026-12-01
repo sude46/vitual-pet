@@ -407,13 +407,13 @@
 
         // 项圈与名牌
         var collarMat = mat(COLLAR_COLORS[collar] || COLLAR_COLORS.peach, {roughness: 0.75});
-        var collarMesh = mesh(new THREE.TorusGeometry(0.285, 0.045, 10, 28), collarMat);
+        var collarMesh = mesh(new THREE.TorusGeometry(0.34, 0.05, 10, 32), collarMat);
         collarMesh.rotation.x = Math.PI / 2;
-        collarMesh.position.set(0, 0.98, 0.04);
+        collarMesh.position.set(0, 0.98, 0.02);
         group.add(collarMesh);
         var tag = mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.018, 16), mat(0xf0c04e, {metalness: 0.4, roughness: 0.35}), false);
         tag.rotation.x = Math.PI / 2;
-        tag.position.set(0.16, 0.88, 0.27);
+        tag.position.set(0.13, 0.88, 0.35);
         group.add(tag);
 
         // 等级皇冠（没有佩戴任何装饰时）
@@ -455,6 +455,10 @@
                 var stem = mesh(new THREE.CylinderGeometry(0.025, 0.02, 0.07, 10), mat(0xc47a57), false);
                 stem.position.set(0.07, headY + 0.42, 0.01);
                 group.add(stem);
+                var beretRim = mesh(new THREE.TorusGeometry(0.285, 0.02, 8, 26), mat(0xc47a57));
+                beretRim.rotation.x = Math.PI / 2;
+                beretRim.position.set(0.07, headY + 0.18, 0.01);
+                group.add(beretRim);
             } else if (accessory === 'straw') {
                 var strawMat = mat(0xe3bd76, {roughness: 0.9});
                 var brim = mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.035, 24), strawMat);
@@ -467,23 +471,29 @@
             } else if (accessory === 'glasses') {
                 var dark = mat(0x584a3f, {roughness: 0.5});
                 [-1, 1].forEach(function (side) {
-                    var ring = mesh(new THREE.TorusGeometry(0.085, 0.013, 8, 24), dark, false);
-                    ring.position.set(side * 0.145, headY + 0.07, 0.335);
+                    var ring = mesh(new THREE.TorusGeometry(0.095, 0.014, 8, 24), dark, false);
+                    ring.position.set(side * 0.145, headY + 0.07, 0.372);
                     group.add(ring);
                 });
                 var bridge = mesh(new THREE.BoxGeometry(0.07, 0.014, 0.014), dark, false);
-                bridge.position.set(0, headY + 0.075, 0.335);
+                bridge.position.set(0, headY + 0.075, 0.372);
                 group.add(bridge);
             } else if (accessory === 'sunglasses') {
-                var black = mat(0x2f2a28, {roughness: 0.35});
+                var black = mat(0x2f2a28, {roughness: 0.3, metalness: 0.15});
                 [-1, 1].forEach(function (side) {
-                    var lens = mesh(new THREE.BoxGeometry(0.18, 0.09, 0.03), black, false);
-                    lens.position.set(side * 0.145, headY + 0.07, 0.335);
+                    var lens = mesh(new THREE.SphereGeometry(0.1, 18, 12), black, false);
+                    lens.scale.set(1, 0.55, 0.16);
+                    lens.position.set(side * 0.145, headY + 0.07, 0.378);
                     group.add(lens);
                 });
                 var nose = mesh(new THREE.BoxGeometry(0.08, 0.016, 0.016), black, false);
-                nose.position.set(0, headY + 0.075, 0.34);
+                nose.position.set(0, headY + 0.075, 0.382);
                 group.add(nose);
+                [-1, 1].forEach(function (side) {
+                    var temple = mesh(new THREE.BoxGeometry(0.015, 0.012, 0.16), black, false);
+                    temple.position.set(side * 0.25, headY + 0.09, 0.30);
+                    group.add(temple);
+                });
             } else if (accessory === 'wreath') {
                 var wreath = mesh(new THREE.TorusGeometry(0.29, 0.038, 10, 30), mat(0x7fae74));
                 wreath.rotation.x = Math.PI / 2;
@@ -497,9 +507,23 @@
                     group.add(flower);
                 }
             } else if (accessory === 'star') {
-                var starMesh = mesh(new THREE.OctahedronGeometry(0.085, 0), mat(0xf0c04e, {metalness: 0.4, roughness: 0.3}), false);
-                starMesh.position.set(0.2, headY + 0.3, 0.16);
-                starMesh.rotation.z = 0.35;
+                var starShape = new THREE.Shape();
+                for (var s = 0; s < 10; s++) {
+                    var sr = s % 2 === 0 ? 0.1 : 0.045;
+                    var sa = -Math.PI / 2 + s * Math.PI / 5;
+                    if (s === 0) {
+                        starShape.moveTo(Math.cos(sa) * sr, Math.sin(sa) * sr);
+                    } else {
+                        starShape.lineTo(Math.cos(sa) * sr, Math.sin(sa) * sr);
+                    }
+                }
+                starShape.closePath();
+                var starMesh = new THREE.Mesh(
+                    new THREE.ExtrudeGeometry(starShape, {depth: 0.035, bevelEnabled: false}),
+                    mat(0xf0c04e, {metalness: 0.4, roughness: 0.3})
+                );
+                starMesh.position.set(0.18, headY + 0.28, 0.16);
+                starMesh.rotation.z = -0.2;
                 group.add(starMesh);
             } else if (accessory === 'party') {
                 var cone = mesh(new THREE.ConeGeometry(0.2, 0.4, 18), mat(0x8fb8e8));
@@ -518,85 +542,97 @@
             } else if (accessory === 'earmuffs') {
                 var muffMat = mat(0xf0a3b5, {roughness: 0.85});
                 [-1, 1].forEach(function (side) {
-                    var muff = mesh(new THREE.SphereGeometry(0.12, 14, 10), muffMat);
-                    muff.position.set(side * 0.33, headY + 0.02, 0.02);
+                    var muff = mesh(new THREE.SphereGeometry(0.13, 14, 10), muffMat);
+                    muff.position.set(side * 0.34, headY + 0.1, 0.02);
                     group.add(muff);
                 });
-                var arch = mesh(new THREE.TorusGeometry(0.33, 0.025, 8, 24, Math.PI), muffMat);
-                arch.position.set(0, headY + 0.05, 0.02);
+                var arch = mesh(new THREE.TorusGeometry(0.36, 0.025, 8, 24, Math.PI), muffMat);
+                arch.position.set(0, headY + 0.12, -0.04);
                 group.add(arch);
             } else if (accessory === 'bell') {
                 var bell = mesh(new THREE.SphereGeometry(0.07, 14, 12), mat(0xf0c04e, {metalness: 0.4, roughness: 0.3}));
-                bell.position.set(0, 0.85, 0.3);
+                bell.position.set(0, 0.85, 0.43);
                 var bellTop = mesh(new THREE.CylinderGeometry(0.025, 0.02, 0.05, 10), mat(0xd9a441), false);
-                bellTop.position.set(0, 0.92, 0.3);
+                bellTop.position.set(0, 0.92, 0.43);
                 group.add(bell, bellTop);
             } else if (accessory === 'scarf') {
                 var scarfMat = mat(0xd96b5f, {roughness: 0.9});
-                var scarf = mesh(new THREE.TorusGeometry(0.3, 0.062, 10, 28), scarfMat);
+                var scarf = mesh(new THREE.TorusGeometry(0.34, 0.07, 10, 32), scarfMat);
                 scarf.rotation.x = Math.PI / 2;
-                scarf.position.set(0, 0.97, 0.03);
-                var tail = mesh(new THREE.BoxGeometry(0.12, 0.28, 0.035), scarfMat);
-                tail.position.set(0.12, 0.8, 0.25);
-                tail.rotation.z = 0.25;
+                scarf.position.set(0, 0.97, 0.02);
+                var tail = mesh(new THREE.BoxGeometry(0.13, 0.3, 0.04), scarfMat);
+                tail.position.set(0.13, 0.79, 0.44);
+                tail.rotation.z = 0.22;
                 group.add(scarf, tail);
             } else if (accessory === 'bowtie') {
                 var tieMat = mat(0x8f4a5c, {roughness: 0.7});
                 [-1, 1].forEach(function (side) {
-                    var part = mesh(new THREE.ConeGeometry(0.07, 0.14, 4), tieMat, false);
-                    part.rotation.z = side * Math.PI / 2;
-                    part.position.set(side * 0.08, 0.87, 0.3);
+                    var part = mesh(new THREE.SphereGeometry(0.1, 14, 10), tieMat, false);
+                    part.scale.set(1.15, 0.62, 0.35);
+                    part.position.set(side * 0.09, 0.88, 0.43);
+                    part.rotation.z = side * 0.35;
                     group.add(part);
                 });
-                var tieKnot = mesh(new THREE.BoxGeometry(0.05, 0.05, 0.04), tieMat, false);
-                tieKnot.position.set(0, 0.87, 0.3);
+                var tieKnot = mesh(new THREE.BoxGeometry(0.055, 0.055, 0.045), tieMat, false);
+                tieKnot.position.set(0, 0.88, 0.45);
                 group.add(tieKnot);
             } else if (accessory === 'medal') {
-                var ribbon = mesh(new THREE.BoxGeometry(0.09, 0.13, 0.02), mat(0xd96b5f), false);
-                ribbon.position.set(0, 0.82, 0.33);
-                var medal = mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 20), mat(0xf0c04e, {metalness: 0.45, roughness: 0.3}), false);
+                var ribbon = mesh(new THREE.BoxGeometry(0.1, 0.14, 0.02), mat(0xd96b5f), false);
+                ribbon.position.set(0, 0.83, 0.44);
+                var medal = mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.022, 20), mat(0xf0c04e, {metalness: 0.45, roughness: 0.3}), false);
                 medal.rotation.x = Math.PI / 2;
-                medal.position.set(0, 0.74, 0.35);
-                group.add(ribbon, medal);
+                medal.position.set(0, 0.75, 0.47);
+                var medalStar = mesh(new THREE.CircleGeometry(0.028, 5), mat(0xfff3c4), false);
+                medalStar.position.set(0, 0.75, 0.483);
+                group.add(ribbon, medal, medalStar);
             } else if (accessory === 'cape') {
                 var capeMat = new THREE.MeshStandardMaterial({
                     color: 0xa84e5c, roughness: 0.85, side: THREE.DoubleSide
                 });
-                var cape = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.52), capeMat);
-                cape.position.set(0, 0.72, -0.3);
-                cape.rotation.x = -0.12;
+                var cape = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.52), capeMat);
+                cape.position.set(0, 0.72, -0.49);
+                cape.rotation.x = -0.1;
                 group.add(cape);
+                var clasp = mesh(new THREE.TorusGeometry(0.035, 0.012, 8, 18), mat(0xf0c04e, {metalness: 0.45, roughness: 0.3}), false);
+                clasp.position.set(0, 0.95, 0.34);
+                group.add(clasp);
             } else if (accessory === 'wings') {
                 var wingMat = mat(0xfffdf7, {roughness: 0.7, transparent: true, opacity: 0.92});
                 [-1, 1].forEach(function (side) {
-                    var w = mesh(new THREE.SphereGeometry(0.19, 16, 12), wingMat);
-                    w.scale.set(1, 0.62, 0.26);
-                    w.position.set(side * 0.3, 0.96, -0.24);
-                    w.rotation.z = side * 0.55;
+                    var w = mesh(new THREE.SphereGeometry(0.21, 16, 12), wingMat);
+                    w.scale.set(0.9, 0.65, 0.28);
+                    w.position.set(side * 0.4, 0.99, -0.16);
+                    w.rotation.z = side * 0.62;
                     group.add(w);
                 });
             } else if (accessory === 'backpack') {
                 var pack = mesh(new THREE.BoxGeometry(0.32, 0.34, 0.16), mat(0x8fa9c9));
-                pack.position.set(0, 0.78, -0.35);
+                pack.position.set(0, 0.78, -0.52);
                 var handle = mesh(new THREE.TorusGeometry(0.07, 0.015, 6, 16, Math.PI), mat(0x6d8bab), false);
-                handle.position.set(0, 0.97, -0.38);
+                handle.position.set(0, 0.98, -0.56);
                 group.add(pack, handle);
+                [-1, 1].forEach(function (side) {
+                    var strap = mesh(new THREE.BoxGeometry(0.06, 0.34, 0.03), mat(0x7f9fc4), false);
+                    strap.position.set(side * 0.2, 0.85, 0.43);
+                    group.add(strap);
+                });
             } else if (accessory === 'bib') {
-                var bib = mesh(new THREE.BoxGeometry(0.27, 0.22, 0.025), mat(0xa9d8c6, {roughness: 0.9}));
-                bib.position.set(0, 0.79, 0.35);
+                var bib = mesh(new THREE.SphereGeometry(0.17, 20, 14), mat(0xa9d8c6, {roughness: 0.9}));
+                bib.scale.set(1, 0.95, 0.12);
+                bib.position.set(0, 0.8, 0.45);
                 var bibHeart = mesh(new THREE.CircleGeometry(0.035, 16), mat(0xf3b39a), false);
-                bibHeart.position.set(0, 0.79, 0.365);
+                bibHeart.position.set(0, 0.8, 0.472);
                 group.add(bib, bibHeart);
             } else if (accessory === 'flower') {
                 var petalColors = [0xf6b3c6, 0xfff3c4, 0xf6b3c6, 0xfff3c4];
                 for (var p = 0; p < 4; p++) {
                     var pa = p / 4 * Math.PI * 2;
-                    var petal = mesh(new THREE.SphereGeometry(0.045, 10, 8), mat(petalColors[p]), false);
-                    petal.position.set(0.27 + Math.cos(pa) * 0.04, headY + 0.15, 0.12 + Math.sin(pa) * 0.04);
+                    var petal = mesh(new THREE.SphereGeometry(0.048, 10, 8), mat(petalColors[p]), false);
+                    petal.position.set(-0.26 + Math.cos(pa) * 0.045, headY + 0.12 + Math.sin(pa) * 0.045, 0.28);
                     group.add(petal);
                 }
-                var core = mesh(new THREE.SphereGeometry(0.03, 10, 8), mat(0xf0c04e), false);
-                core.position.set(0.27, headY + 0.15, 0.12);
+                var core = mesh(new THREE.SphereGeometry(0.032, 10, 8), mat(0xf0c04e), false);
+                core.position.set(-0.26, headY + 0.12, 0.3);
                 group.add(core);
             }
         });
