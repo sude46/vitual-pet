@@ -208,7 +208,7 @@ CREATE TABLE report (
 -- 管理员：admin / admin123
 -- 演示用户：alice / 123456，bob / 123456
 INSERT INTO `user` (username, password, nickname, role, status) VALUES
-('admin', '5f3c9a1b7d2e4c8f6a0b1c2d3e4f5a6b$031be4f63b45e70bcb676ca31fb6e2b3765b1e81c68defbdfffc275a3eb66e88', '系统管理员', 'ADMIN', 1),
+('admin', '2d8d1914318d987c28f4126c32331bd2$726de301b3b6809999f1aab397a24a9bd2e943c6ee1e89c5a866645d6ae60db1', '系统管理员', 'ADMIN', 1),
 ('alice', '9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d$7f52086ed0b801a188e6e9f73eb6c7f0df61c1f6b8381f7a5646173b76df012d', '小艾', 'USER', 1),
 ('bob',   '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d$f51f91bc566e602f38351626c33bba62c4ca633052b1b3c4c2518657fcfba6a0', '小博', 'USER', 1);
 
