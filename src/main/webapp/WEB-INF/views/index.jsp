@@ -20,18 +20,18 @@
         </div>
         <div class="hero-scene">
             <c:set var="heroFallback" value="${ctx}/static/img/species-cat.svg"/>
-            <c:if test="${not empty pets}">
-                <c:set var="heroFallback" value="${ctx}/${pets[0].speciesImage}"/>
+            <c:if test="${not empty heroPet}">
+                <c:set var="heroFallback" value="${ctx}/${heroPet.speciesImage}"/>
             </c:if>
             <div class="pet-scene pet-scene-hero"
-                 data-model="${empty pets ? 'cat' : fn:escapeXml(pets[0].speciesModelKey)}"
-                 data-status="${empty pets ? 'NORMAL' : pets[0].status}"
+                 data-model="${empty heroPet ? 'cat' : fn:escapeXml(heroPet.speciesModelKey)}"
+                 data-status="${empty heroPet ? 'NORMAL' : heroPet.status}"
                  data-mode="showcase"
                  data-fallback="${heroFallback}"></div>
             <div class="scene-caption">
                 <c:choose>
-                    <c:when test="${not empty pets}">
-                        <c:out value="${pets[0].nickname}"/> · <c:out value="${pets[0].speciesName}"/>
+                    <c:when test="${not empty heroPet}">
+                        <c:out value="${heroPet.nickname}"/> · <c:out value="${heroPet.speciesName}"/>
                     </c:when>
                     <c:otherwise>3D 宠物小屋</c:otherwise>
                 </c:choose>
