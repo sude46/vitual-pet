@@ -69,6 +69,14 @@
         <url-pattern>/export/*</url-pattern>
     </servlet-mapping>
 
+    <!-- 所有 JSP 统一使用 UTF-8 解码，避免中文静态文案乱码 -->
+    <jsp-config>
+        <jsp-property-group>
+            <url-pattern>*.jsp</url-pattern>
+            <page-encoding>UTF-8</page-encoding>
+        </jsp-property-group>
+    </jsp-config>
+
     <session-config>
         <session-timeout>30</session-timeout>
         <cookie-config>
