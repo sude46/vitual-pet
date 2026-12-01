@@ -1,0 +1,40 @@
+# Maven
+target/
+*.war
+*.war.original
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+.smarttomcat/
+SmartTomcat/
+
+# Tomcat
+tomcat/
+logs/
+*.log
+work/
+temp/
+runlogs/
+
+# 上传的图片（运行期生成，不入库）
+uploads/
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 其他
+*.class
+*.jar.original
