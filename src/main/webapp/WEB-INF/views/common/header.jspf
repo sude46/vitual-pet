@@ -3,6 +3,7 @@
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="me" value="${sessionScope.loginUser}"/>
+<c:set var="cur" value="${pageContext.request.servletPath}"/>
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -14,15 +15,26 @@
 <body>
 <header class="topbar">
     <div class="topbar-inner">
-        <a class="logo" href="${ctx}/"><span class="logo-dot"></span>宠物日记</a>
+        <a class="logo" href="${ctx}/">
+            <span class="logo-dot">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <circle cx="6.5" cy="9" r="2.1"/><circle cx="11.5" cy="6.6" r="2.1"/>
+                    <circle cx="16.8" cy="8.3" r="2.1"/><circle cx="19.2" cy="12.8" r="1.9"/>
+                    <path d="M12 11.4c3.1 0 5.2 2 5.2 4.3 0 2-1.9 3.4-5.2 3.4s-5.2-1.4-5.2-3.4c0-2.3 2.1-4.3 5.2-4.3z"/>
+                </svg>
+            </span>
+            宠物日记
+        </a>
         <nav class="nav">
-            <a href="${ctx}/">首页</a>
-            <a href="${ctx}/square">广场</a>
+            <a class="${cur == '/' ? 'active' : ''}" href="${ctx}/">首页</a>
+            <a class="${fn:startsWith(cur, '/square') ? 'active' : ''}" href="${ctx}/square">广场</a>
+            <a class="${fn:startsWith(cur, '/ranking') ? 'active' : ''}" href="${ctx}/ranking">排行榜</a>
             <c:if test="${not empty me}">
-                <a href="${ctx}/pet/list">我的宠物</a>
-                <a href="${ctx}/species">宠物种类</a>
-                <a href="${ctx}/journal/list">主人心得</a>
-                <a href="${ctx}/handbook">我的图鉴</a>
+                <a class="${fn:startsWith(cur, '/pet') ? 'active' : ''}" href="${ctx}/pet/list">我的宠物</a>
+                <a class="${fn:startsWith(cur, '/species') ? 'active' : ''}" href="${ctx}/species">宠物种类</a>
+                <a class="${fn:startsWith(cur, '/achievements') ? 'active' : ''}" href="${ctx}/achievements">成长</a>
+                <a class="${fn:startsWith(cur, '/journal') ? 'active' : ''}" href="${ctx}/journal/list">主人心得</a>
+                <a class="${fn:startsWith(cur, '/handbook') ? 'active' : ''}" href="${ctx}/handbook">我的图鉴</a>
             </c:if>
         </nav>
         <div class="nav-right">

@@ -17,6 +17,8 @@ public interface PetMapper {
 
     List<Pet> findPublic();
 
+    List<Pet> findTopByIntimacy(@Param("limit") int limit);
+
     List<Pet> findAllWithOwner();
 
     List<Pet> findAllForSettle();
@@ -28,6 +30,8 @@ public interface PetMapper {
     int updateStatus(@Param("id") Long id, @Param("status") String status);
 
     int updatePublic(@Param("id") Long id, @Param("isPublic") Integer isPublic);
+
+    int updateRoomTheme(@Param("id") Long id, @Param("theme") String theme);
 
     int deleteById(Long id);
 

@@ -72,6 +72,10 @@ CREATE TABLE pet (
   hunger             INT         NOT NULL DEFAULT 80,
   mood               INT         NOT NULL DEFAULT 80,
   health             INT         NOT NULL DEFAULT 80,
+  exp                INT         NOT NULL DEFAULT 0 COMMENT '当前等级经验',
+  level              INT         NOT NULL DEFAULT 1 COMMENT '等级',
+  intimacy           INT         NOT NULL DEFAULT 0 COMMENT '亲密度',
+  room_theme         VARCHAR(20) NOT NULL DEFAULT 'cream' COMMENT 'cream/forest/night',
   status             VARCHAR(20) NOT NULL DEFAULT 'NORMAL' COMMENT 'NORMAL/HUNGRY/LOW/WEAK',
   last_interact_time DATETIME    NULL,
   last_settle_time   DATETIME    NULL,
@@ -202,11 +206,38 @@ CREATE TABLE report (
   KEY idx_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='举报';
 
+-- ------------------------------------------------------------
+-- 成就定义
+-- ------------------------------------------------------------
+CREATE TABLE achievement (
+  id          INT          NOT NULL AUTO_INCREMENT,
+  code        VARCHAR(40)  NOT NULL,
+  name        VARCHAR(60)  NOT NULL,
+  description VARCHAR(200) NOT NULL,
+  icon        VARCHAR(10)  NOT NULL DEFAULT '★',
+  sort_no     INT          NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_code (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='成就定义';
+
+-- ------------------------------------------------------------
+-- 用户成就
+-- ------------------------------------------------------------
+CREATE TABLE user_achievement (
+  id             BIGINT   NOT NULL AUTO_INCREMENT,
+  user_id        BIGINT   NOT NULL,
+  achievement_id INT      NOT NULL,
+  unlock_time    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_user_ach (user_id, achievement_id),
+  KEY idx_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户成就';
+
 -- ============================================================
 -- 初始化数据
 -- ============================================================
 
--- 管理员：admin / admin123
+-- 管理员：admin / 123456
 -- 演示用户：alice / 123456，bob / 123456
 INSERT INTO `user` (username, password, nickname, role, status) VALUES
 ('admin', '2d8d1914318d987c28f4126c32331bd2$726de301b3b6809999f1aab397a24a9bd2e943c6ee1e89c5a866645d6ae60db1', '系统管理员', 'ADMIN', 1),
@@ -239,10 +270,10 @@ INSERT INTO user_item (user_id, item_id, quantity) VALUES
 (3, 2, 3), (3, 3, 2);
 
 -- 宠物
-INSERT INTO pet (owner_id, species_id, nickname, hunger, mood, health, status, last_interact_time, last_settle_time, is_public) VALUES
-(2, 1, '星星', 80, 80, 80, 'NORMAL', NOW(), NOW(), 1),
-(2, 2, '毛毛', 70, 85, 80, 'NORMAL', NOW(), NOW(), 0),
-(3, 3, '团子', 85, 70, 75, 'NORMAL', NOW(), NOW(), 1);
+INSERT INTO pet (owner_id, species_id, nickname, hunger, mood, health, exp, level, intimacy, room_theme, status, last_interact_time, last_settle_time, is_public) VALUES
+(2, 1, '星星', 80, 80, 80, 20, 3, 60, 'forest', 'NORMAL', NOW(), NOW(), 1),
+(2, 2, '毛毛', 70, 85, 80, 40, 2, 35, 'cream', 'NORMAL', NOW(), NOW(), 0),
+(3, 3, '团子', 85, 70, 75, 10, 1, 12, 'night', 'NORMAL', NOW(), NOW(), 1);
 
 -- 培养日记演示
 INSERT INTO care_diary (pet_id, user_id, action_type, item_id, change_summary, remark, create_time) VALUES
@@ -266,6 +297,15 @@ INSERT INTO handbook (user_id, hand_type, ref_key, first_time) VALUES
 (2, 'SPECIES', '2', NOW() - INTERVAL 1 DAY),
 (2, 'ITEM', '1', NOW() - INTERVAL 2 DAY),
 (2, 'STATUS', 'NORMAL', NOW() - INTERVAL 2 DAY);
+
+-- 成就定义
+INSERT INTO achievement (code, name, description, icon, sort_no) VALUES
+('FIRST_HOME', '安家啦', '领养第一只宠物', '⌂', 1),
+('LEVEL_5', '长大了一岁', '宠物达到 5 级', '★', 2),
+('CARE_20', '细心照料', '累计记录 20 条培养日记', '✎', 3),
+('JOURNAL_3', '手账作者', '累计 3 篇心得通过审核', '♡', 4),
+('SPECIES_3', '毛孩子之家', '拥有 3 种不同的宠物', '✿', 5),
+('INTIMACY_100', '形影不离', '任意宠物亲密度达到 100', '♛', 6);
 
 -- 举报演示
 INSERT INTO report (reporter_id, target_type, target_id, reason, status, create_time) VALUES

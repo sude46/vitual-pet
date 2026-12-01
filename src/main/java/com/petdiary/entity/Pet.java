@@ -1,6 +1,8 @@
 package com.petdiary.entity;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 
 /**
  * 宠物
@@ -14,6 +16,10 @@ public class Pet {
     private Integer hunger;
     private Integer mood;
     private Integer health;
+    private Integer exp;
+    private Integer level;
+    private Integer intimacy;
+    private String roomTheme;
     private String status;
     private LocalDateTime lastInteractTime;
     private LocalDateTime lastSettleTime;
@@ -80,6 +86,38 @@ public class Pet {
 
     public void setHealth(Integer health) {
         this.health = health;
+    }
+
+    public Integer getExp() {
+        return exp;
+    }
+
+    public void setExp(Integer exp) {
+        this.exp = exp;
+    }
+
+    public Integer getLevel() {
+        return level;
+    }
+
+    public void setLevel(Integer level) {
+        this.level = level;
+    }
+
+    public Integer getIntimacy() {
+        return intimacy;
+    }
+
+    public void setIntimacy(Integer intimacy) {
+        this.intimacy = intimacy;
+    }
+
+    public String getRoomTheme() {
+        return roomTheme;
+    }
+
+    public void setRoomTheme(String roomTheme) {
+        this.roomTheme = roomTheme;
     }
 
     public String getStatus() {
@@ -160,5 +198,42 @@ public class Pet {
 
     public String getStatusCss() {
         return com.petdiary.util.StatusUtil.cssClass(status);
+    }
+
+    /** 当前等级升级所需经验 */
+    public int getExpNeed() {
+        int lv = level == null || level < 1 ? 1 : level;
+        return 60 + (lv - 1) * 30;
+    }
+
+    /** 当前等级经验百分比，用于进度条 */
+    public int getExpPercent() {
+        int need = getExpNeed();
+        int value = exp == null ? 0 : exp;
+        return Math.max(0, Math.min(100, value * 100 / need));
+    }
+
+    /** 等级称号 */
+    public String getLevelTitle() {
+        int lv = level == null || level < 1 ? 1 : level;
+        if (lv >= 9) {
+            return "家人";
+        } else if (lv >= 7) {
+            return "挚友";
+        } else if (lv >= 5) {
+            return "亲密";
+        } else if (lv >= 3) {
+            return "熟悉";
+        }
+        return "初识";
+    }
+
+    /** 陪伴天数（含领养当天） */
+    public long getCompanionDays() {
+        if (createTime == null) {
+            return 1;
+        }
+        long days = ChronoUnit.DAYS.between(createTime.toLocalDate(), LocalDate.now()) + 1;
+        return Math.max(1, days);
     }
 }

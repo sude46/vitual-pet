@@ -75,6 +75,10 @@ public class PetServiceImpl implements PetService {
         pet.setHunger(species.getInitHunger());
         pet.setMood(species.getInitMood());
         pet.setHealth(species.getInitHealth());
+        pet.setExp(0);
+        pet.setLevel(1);
+        pet.setIntimacy(5);
+        pet.setRoomTheme("cream");
         pet.setStatus(StatusUtil.derive(species.getInitHunger(), species.getInitMood(), species.getInitHealth()));
         pet.setLastInteractTime(now);
         pet.setLastSettleTime(now);
@@ -180,8 +184,27 @@ public class PetServiceImpl implements PetService {
         if (pet.getLastSettleTime() == null) {
             pet.setLastSettleTime(LocalDateTime.now());
         }
+        gainGrowth(pet);
         petMapper.updateAttributes(pet);
         handbookService.record(pet.getOwnerId(), "STATUS", pet.getStatus());
+    }
+
+    /** 每次互动获得经验与亲密度，经验够则提升等级 */
+    private void gainGrowth(Pet pet) {
+        int level = pet.getLevel() == null || pet.getLevel() < 1 ? 1 : pet.getLevel();
+        int exp = (pet.getExp() == null ? 0 : pet.getExp()) + 12;
+        while (exp >= expNeed(level)) {
+            exp -= expNeed(level);
+            level++;
+        }
+        pet.setLevel(level);
+        pet.setExp(exp);
+        int intimacy = (pet.getIntimacy() == null ? 0 : pet.getIntimacy()) + 3;
+        pet.setIntimacy(Math.min(9999, intimacy));
+    }
+
+    private int expNeed(int level) {
+        return 60 + (level - 1) * 30;
     }
 
     private void saveCareDiary(Pet pet, Long userId, String actionType, Long itemId,
@@ -203,6 +226,15 @@ public class PetServiceImpl implements PetService {
     }
 
     @Override
+    public void updateRoomTheme(Long petId, Long userId, String theme) {
+        getForOwner(petId, userId);
+        if (!"cream".equals(theme) && !"forest".equals(theme) && !"night".equals(theme)) {
+            throw new BizException("小屋主题不合法");
+        }
+        petMapper.updateRoomTheme(petId, theme);
+    }
+
+    @Override
     public List<Pet> listAll() {
         return petMapper.findAllWithOwner();
     }
@@ -210,6 +242,11 @@ public class PetServiceImpl implements PetService {
     @Override
     public List<Pet> listPublic() {
         return petMapper.findPublic();
+    }
+
+    @Override
+    public List<Pet> topByIntimacy(int limit) {
+        return petMapper.findTopByIntimacy(limit);
     }
 
     @Override

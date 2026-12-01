@@ -24,9 +24,13 @@ public interface PetService {
 
     void togglePublic(Long petId, Long userId);
 
+    void updateRoomTheme(Long petId, Long userId, String theme);
+
     List<Pet> listAll();
 
     List<Pet> listPublic();
+
+    List<Pet> topByIntimacy(int limit);
 
     void delete(Long petId);
 

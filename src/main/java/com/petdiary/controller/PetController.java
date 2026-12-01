@@ -115,4 +115,12 @@ public class PetController {
         ra.addFlashAttribute("msg", "公开状态已更新");
         return "redirect:/pet/" + id + "?tab=journals";
     }
+
+    @PostMapping("/{id}/room")
+    public String room(@PathVariable Long id, @RequestParam String theme,
+                       HttpSession session, RedirectAttributes ra) {
+        petService.updateRoomTheme(id, WebUtil.currentUser(session).getId(), theme);
+        ra.addFlashAttribute("msg", "小屋布置已更新");
+        return "redirect:/pet/" + id;
+    }
 }

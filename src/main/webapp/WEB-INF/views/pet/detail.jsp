@@ -1,8 +1,8 @@
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <div class="page-head">
     <div>
-        <h1><c:out value="${pet.nickname}"/> <span class="status-pill ${pet.statusCss}">${pet.statusText}</span></h1>
-        <div class="sub"><c:out value="${pet.speciesName}"/> · 领养于 ${fn:replace(pet.createTime, 'T', ' ')}</div>
+        <h1><c:out value="${pet.nickname}"/> <span class="status-pill ${pet.statusCss}">${pet.statusText}</span> <span class="level-badge">Lv.${pet.level} · ${pet.levelTitle}</span></h1>
+        <div class="sub"><c:out value="${pet.speciesName}"/> · 陪伴 ${pet.companionDays} 天 · 亲密度 ${pet.intimacy} · 领养于 ${fn:replace(pet.createTime, 'T', ' ')}</div>
     </div>
     <div class="flex">
         <form method="post" action="${ctx}/pet/${pet.id}/public" class="inline-form">
@@ -18,11 +18,15 @@
 
 <div class="grid cols-2">
     <div class="card">
-        <div class="pet-scene" id="petScene"
-             data-model="${fn:escapeXml(pet.speciesModelKey)}"
-             data-status="${pet.status}"
-             data-react="${fn:escapeXml(react)}"
-             data-fallback="${ctx}/${fn:escapeXml(pet.speciesImage)}"></div>
+        <div class="scene-frame">
+            <div class="pet-scene" id="petScene"
+                 data-model="${fn:escapeXml(pet.speciesModelKey)}"
+                 data-status="${pet.status}"
+                 data-level="${pet.level}"
+                 data-theme="${fn:escapeXml(pet.roomTheme)}"
+                 data-react="${fn:escapeXml(react)}"
+                 data-fallback="${ctx}/${fn:escapeXml(pet.speciesImage)}"></div>
+        </div>
         <div class="scene-hint">点击小屋里的宠物，它会回应你</div>
 
         <div class="stats mt-16">
@@ -46,14 +50,15 @@
 
         <div class="divider"></div>
         <h3>和它互动</h3>
+        <p class="hand-note" style="margin-top:-4px;">摸摸它、喂点东西，都会写进培养日记。</p>
         <div class="flex">
             <form method="post" action="${ctx}/pet/${pet.id}/feed" class="inline-form">
                 <input type="hidden" name="_csrf" value="${csrfToken}">
-                <button class="btn btn-primary" type="submit">喂食</button>
+                <button class="btn btn-primary btn-lg" type="submit">喂食</button>
             </form>
             <form method="post" action="${ctx}/pet/${pet.id}/play" class="inline-form">
                 <input type="hidden" name="_csrf" value="${csrfToken}">
-                <button class="btn" type="submit">玩耍</button>
+                <button class="btn btn-lg" type="submit">玩耍</button>
             </form>
         </div>
         <c:choose>
@@ -82,25 +87,56 @@
                 </form>
             </c:otherwise>
         </c:choose>
+
+        <div class="divider"></div>
+        <h3>小屋布置</h3>
+        <p class="hand-note" style="margin-top:-4px;">换一种颜色，也换一种心情。</p>
+        <div class="theme-picker">
+            <form method="post" action="${ctx}/pet/${pet.id}/room" class="inline-form">
+                <input type="hidden" name="_csrf" value="${csrfToken}">
+                <input type="hidden" name="theme" value="cream">
+                <button type="submit" class="theme-option ${pet.roomTheme == 'cream' ? 'active' : ''}">
+                    <span class="swatch swatch-cream"></span>奶油小屋
+                </button>
+            </form>
+            <form method="post" action="${ctx}/pet/${pet.id}/room" class="inline-form">
+                <input type="hidden" name="_csrf" value="${csrfToken}">
+                <input type="hidden" name="theme" value="forest">
+                <button type="submit" class="theme-option ${pet.roomTheme == 'forest' ? 'active' : ''}">
+                    <span class="swatch swatch-forest"></span>森林小屋
+                </button>
+            </form>
+            <form method="post" action="${ctx}/pet/${pet.id}/room" class="inline-form">
+                <input type="hidden" name="_csrf" value="${csrfToken}">
+                <input type="hidden" name="theme" value="night">
+                <button type="submit" class="theme-option ${pet.roomTheme == 'night' ? 'active' : ''}">
+                    <span class="swatch swatch-night"></span>星空小屋
+                </button>
+            </form>
+        </div>
     </div>
 
-    <div class="card">
-        <div class="page-head" style="margin-bottom:8px;">
-            <h3 style="margin:0;">最近一条内心日记</h3>
-            <span class="tag">只读</span>
+    <div>
+        <div class="note tape tape-pink" style="margin-top:6px;">
+            <div class="note-title">最近一条内心日记</div>
+            <c:choose>
+                <c:when test="${empty innerPage.list}">
+                    <div class="note-body" style="font-size:15px;">它还没有写下心里话，等一次结算后再来看看。</div>
+                </c:when>
+                <c:otherwise>
+                    <c:set var="latest" value="${innerPage.list[0]}"/>
+                    <div class="note-body"><c:out value="${latest.content}"/></div>
+                    <div class="note-meta">
+                        <span>${fn:replace(latest.createTime, 'T', ' ')}</span>
+                        <span>规则 ${latest.ruleTag}</span>
+                    </div>
+                </c:otherwise>
+            </c:choose>
         </div>
-        <c:choose>
-            <c:when test="${empty innerPage.list}">
-                <div class="empty">它还没有写下心里话，等一次结算后再来看看</div>
-            </c:when>
-            <c:otherwise>
-                <c:set var="latest" value="${innerPage.list[0]}"/>
-                <p style="font-size:16px;margin:6px 0 10px;"><c:out value="${latest.content}"/></p>
-                <div class="muted">${fn:replace(latest.createTime, 'T', ' ')} · 规则 ${latest.ruleTag}</div>
-            </c:otherwise>
-        </c:choose>
-        <div class="divider"></div>
-        <div class="muted">内心日记由系统按属性和最近互动自动生成，任何用户都不能手写或修改正文。</div>
+        <div class="card card-flat" style="margin-top:22px;">
+            <h3 style="margin-bottom:6px;">关于内心日记</h3>
+            <p class="muted" style="margin:0;">由系统按属性、状态和最近互动自动生成，任何用户都不能手写或修改正文。它像宠物自己写的小纸条，只读，但会一直留在这里。</p>
+        </div>
     </div>
 </div>
 
@@ -122,14 +158,17 @@
                     <div class="empty">暂无内心日记</div>
                 </c:when>
                 <c:otherwise>
-                    <ul class="timeline mt-16">
+                    <div class="note-wall mt-16">
                         <c:forEach items="${innerPage.list}" var="d">
-                            <li>
-                                <p style="margin:0;"><c:out value="${d.content}"/></p>
-                                <div class="time">${fn:replace(d.createTime, 'T', ' ')} · ${d.ruleTag}</div>
-                            </li>
+                            <div class="note">
+                                <div class="note-body"><c:out value="${d.content}"/></div>
+                                <div class="note-meta">
+                                    <span>${fn:replace(d.createTime, 'T', ' ')}</span>
+                                    <span>${d.ruleTag}</span>
+                                </div>
+                            </div>
                         </c:forEach>
-                    </ul>
+                    </div>
                     <div class="pager">
                         <c:if test="${innerPage.hasPrev}">
                             <a href="${ctx}/pet/${pet.id}?tab=inner&page=${innerPage.page - 1}">上一页</a>
@@ -155,16 +194,13 @@
                     <div class="empty">还没有为它写过心得</div>
                 </c:when>
                 <c:otherwise>
-                    <div class="grid mt-16">
+                    <div class="note-wall mt-16">
                         <c:forEach items="${journals}" var="j">
-                            <article class="card" style="box-shadow:none;">
-                                <div class="flex justify-between">
-                                    <h3><c:out value="${j.title}"/></h3>
-                                    <span class="tag">${j.auditText}</span>
-                                </div>
-                                <p style="white-space:pre-wrap;"><c:out value="${j.content}"/></p>
-                                <div class="flex justify-between">
-                                    <span class="muted">${fn:replace(j.updateTime, 'T', ' ')}</span>
+                            <article class="note">
+                                <div class="note-title"><c:out value="${j.title}"/></div>
+                                <div class="note-body"><c:out value="${j.content}"/></div>
+                                <div class="note-meta">
+                                    <span>${fn:replace(j.updateTime, 'T', ' ')} · ${j.auditText}</span>
                                     <a class="btn btn-small" href="${ctx}/journal/edit/${j.id}">编辑</a>
                                 </div>
                             </article>
@@ -217,7 +253,7 @@
                                 <c:if test="${not empty d.remark}">
                                     <div class="muted" style="margin-top:4px;">备注：<c:out value="${d.remark}"/></div>
                                 </c:if>
-                                <form class="inline-form" method="post" action="${ctx}/pet/${pet.id}/remark" style="margin-top:6px;">
+                                <form class="inline-form" method="post" action="${ctx}/pet/${pet.id}/remark" style="margin-top:8px;">
                                     <input type="hidden" name="_csrf" value="${csrfToken}">
                                     <input type="hidden" name="diaryId" value="${d.id}">
                                     <input type="text" name="remark" value="${fn:escapeXml(d.remark)}"

@@ -53,27 +53,46 @@
 
     /* ---------------- 房间 ---------------- */
 
-    function buildRoom(showcase) {
+    var ROOM_THEMES = {
+        cream: {
+            floor: 0xdec49e, wall: 0xead9c2, board: 0xfffdf7, sky: 0x9fd0ff,
+            rug: 0xffb3c8, bed: 0xf29bb4, cushion: 0xfff4f7, frame: 0xffffff,
+            art: 0xffd9e3, pot: 0xc98b52, leaf: 0x6fbb78, leaf2: 0x86ca8f
+        },
+        forest: {
+            floor: 0xc9b691, wall: 0xe2ead5, board: 0xfdfcf4, sky: 0xbfe3c0,
+            rug: 0xb9cdaa, bed: 0xa9c48f, cushion: 0xf6fbf0, frame: 0xfffdf7,
+            art: 0xd8e6c8, pot: 0xa9713f, leaf: 0x5e9e66, leaf2: 0x7cb97f
+        },
+        night: {
+            floor: 0x5c5163, wall: 0x4a4863, board: 0xe6dccb, sky: 0x22345c,
+            rug: 0x8a7ba3, bed: 0xb08fb5, cushion: 0xe8dff2, frame: 0xe6dccb,
+            art: 0x9c8fbf, pot: 0x8a5f46, leaf: 0x4e7f63, leaf2: 0x5f9273
+        }
+    };
+
+    function buildRoom(showcase, theme) {
+        var pal = ROOM_THEMES[theme] || ROOM_THEMES.cream;
         var room = new THREE.Group();
-        var floor = mesh(new THREE.BoxGeometry(6, 0.2, 4.6), mat(0xdec49e, {roughness: 0.95}), false);
+        var floor = mesh(new THREE.BoxGeometry(6, 0.2, 4.6), mat(pal.floor, {roughness: 0.95}), false);
         floor.position.y = -0.1;
         floor.receiveShadow = true;
         room.add(floor);
 
-        var wall = mesh(new THREE.PlaneGeometry(6, 3), mat(0xead9c2, {roughness: 1}), false);
+        var wall = mesh(new THREE.PlaneGeometry(6, 3), mat(pal.wall, {roughness: 1}), false);
         wall.position.set(0, 1.5, -2.3);
         wall.receiveShadow = true;
         room.add(wall);
 
-        var board = mesh(new THREE.BoxGeometry(6, 0.1, 0.06), mat(0xffffff), false);
+        var board = mesh(new THREE.BoxGeometry(6, 0.1, 0.06), mat(pal.board), false);
         board.position.set(0, 0.05, -2.27);
         room.add(board);
 
         // 窗户
-        var sky = mesh(new THREE.PlaneGeometry(1.15, 0.85), mat(0x9fd0ff, {roughness: 1}), false);
+        var sky = mesh(new THREE.PlaneGeometry(1.15, 0.85), mat(pal.sky, {roughness: 1}), false);
         sky.position.set(-1.45, 1.72, -2.285);
         room.add(sky);
-        var frameMat = mat(0xffffff);
+        var frameMat = mat(pal.frame);
         var frameH1 = mesh(new THREE.BoxGeometry(1.3, 0.07, 0.06), frameMat, false);
         frameH1.position.set(-1.45, 2.18, -2.27);
         var frameH2 = frameH1.clone();
@@ -87,23 +106,23 @@
         room.add(frameH1, frameH2, frameV1, frameV2, cross);
 
         // 挂画
-        var frame = mesh(new THREE.BoxGeometry(0.8, 0.58, 0.05), mat(0xffffff), false);
+        var frame = mesh(new THREE.BoxGeometry(0.8, 0.58, 0.05), mat(pal.frame), false);
         frame.position.set(1.35, 1.75, -2.26);
-        var art = mesh(new THREE.PlaneGeometry(0.68, 0.46), mat(0xffd9e3, {roughness: 1}), false);
+        var art = mesh(new THREE.PlaneGeometry(0.68, 0.46), mat(pal.art, {roughness: 1}), false);
         art.position.set(1.35, 1.75, -2.225);
         room.add(frame, art);
 
         // 地毯
-        var rug = mesh(new THREE.CircleGeometry(1.22, 48), mat(0xffb3c8, {roughness: 1}), false);
+        var rug = mesh(new THREE.CircleGeometry(1.22, 48), mat(pal.rug, {roughness: 1}), false);
         rug.rotation.x = -Math.PI / 2;
         rug.position.set(0.1, 0.011, 0.15);
         rug.receiveShadow = true;
         room.add(rug);
 
         // 宠物床
-        var bedBase = mesh(new THREE.CylinderGeometry(0.56, 0.5, 0.18, 32), mat(0xf29bb4));
+        var bedBase = mesh(new THREE.CylinderGeometry(0.56, 0.5, 0.18, 32), mat(pal.bed));
         bedBase.position.set(-1.72, 0.09, -1.12);
-        var cushion = mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.1, 32), mat(0xfff4f7), false);
+        var cushion = mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.1, 32), mat(pal.cushion), false);
         cushion.position.set(-1.72, 0.18, -1.12);
         room.add(bedBase, cushion);
 
@@ -116,13 +135,48 @@
         room.add(bowl, food);
 
         // 绿植
-        var pot = mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.26, 20), mat(0xc98b52));
+        var pot = mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.26, 20), mat(pal.pot));
         pot.position.set(1.95, 0.13, -1.62);
-        var leaf1 = mesh(new THREE.SphereGeometry(0.28, 20, 16), mat(0x6fbb78));
+        var leaf1 = mesh(new THREE.SphereGeometry(0.28, 20, 16), mat(pal.leaf));
         leaf1.position.set(1.95, 0.52, -1.62);
-        var leaf2 = mesh(new THREE.SphereGeometry(0.19, 16, 12), mat(0x86ca8f));
+        var leaf2 = mesh(new THREE.SphereGeometry(0.19, 16, 12), mat(pal.leaf2));
         leaf2.position.set(1.72, 0.64, -1.55);
         room.add(pot, leaf1, leaf2);
+
+        if (theme === 'forest') {
+            // 多一盆小植物和蘑菇
+            var pot2 = mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.18, 16), mat(pal.pot));
+            pot2.position.set(-2.25, 0.09, 1.15);
+            var leaf3 = mesh(new THREE.SphereGeometry(0.2, 16, 12), mat(pal.leaf2));
+            leaf3.position.set(-2.25, 0.32, 1.15);
+            room.add(pot2, leaf3);
+            [-0.35, 0.2].forEach(function (dx, i) {
+                var stem = mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.12, 8), mat(0xfff4e6), false);
+                stem.position.set(-2.0 + dx, 0.06, 1.72 + i * 0.12);
+                var cap = mesh(new THREE.SphereGeometry(0.07, 12, 8), mat(0xd97b6c), false);
+                cap.position.set(-2.0 + dx, 0.13, 1.72 + i * 0.12);
+                cap.scale.y = 0.6;
+                room.add(stem, cap);
+            });
+        } else if (theme === 'night') {
+            // 星星、月亮和暖灯
+            var moon = mesh(new THREE.CircleGeometry(0.11, 24), mat(0xfff0c2, {roughness: 0.8}), false);
+            moon.position.set(-1.15, 1.98, -2.276);
+            room.add(moon);
+            for (var i = 0; i < 7; i++) {
+                var star = mesh(new THREE.CircleGeometry(0.018, 8), mat(0xffffff), false);
+                star.position.set(-1.95 + (i * 0.13), 1.5 + (i % 3) * 0.18, -2.276);
+                room.add(star);
+            }
+            var pole = mesh(new THREE.CylinderGeometry(0.03, 0.035, 1.5, 10), mat(0x8a6a4f));
+            pole.position.set(2.25, 0.75, -1.95);
+            var shade = mesh(new THREE.ConeGeometry(0.24, 0.3, 18, 1, true), mat(0xf0c98b));
+            shade.position.set(2.25, 1.55, -1.95);
+            room.add(pole, shade);
+            var lampLight = new THREE.PointLight(0xffd9a0, 0.55, 5);
+            lampLight.position.set(2.25, 1.45, -1.95);
+            room.add(lampLight);
+        }
 
         room.scale.set(0.9, 0.9, 0.9);
         return room;
@@ -337,11 +391,43 @@
         };
     }
 
+    /* 等级配饰：3 级围巾，5 级小皇冠 */
+    function addAccessories(pet, level) {
+        if (!level || level < 3) {
+            return;
+        }
+        var scarfMat = mat(0xe07a5f, {roughness: 0.85});
+        var scarf = mesh(new THREE.TorusGeometry(0.285, 0.055, 12, 28), scarfMat);
+        scarf.rotation.x = Math.PI / 2;
+        scarf.position.set(0, 0.97, 0.04);
+        pet.group.add(scarf);
+        var knot = mesh(new THREE.SphereGeometry(0.075, 14, 10), scarfMat);
+        knot.position.set(0.16, 0.9, 0.25);
+        pet.group.add(knot);
+        if (level >= 5) {
+            var gold = mat(0xf0c04e, {metalness: 0.35, roughness: 0.35});
+            var crown = new THREE.Group();
+            var band = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.09, 18, 1, true), gold);
+            band.position.y = 0.12;
+            crown.add(band);
+            for (var i = 0; i < 5; i++) {
+                var angle = i / 5 * Math.PI * 2;
+                var spike = mesh(new THREE.ConeGeometry(0.045, 0.15, 8), gold);
+                spike.position.set(Math.cos(angle) * 0.18, 0.23, Math.sin(angle) * 0.18);
+                crown.add(spike);
+            }
+            crown.position.set(0, pet.headY + 0.34, 0.04);
+            pet.group.add(crown);
+        }
+    }
+
     /* ---------------- 场景 ---------------- */
 
     function initScene(el) {
         var key = el.getAttribute('data-model') || 'cat';
         var status = el.getAttribute('data-status') || 'NORMAL';
+        var level = parseInt(el.getAttribute('data-level') || '1', 10);
+        var theme = el.getAttribute('data-theme') || 'cream';
         var react = el.getAttribute('data-react') || '';
         var showcase = el.getAttribute('data-mode') === 'showcase';
 
@@ -386,8 +472,9 @@
         fill.position.set(-4, 3, 2);
         scene.add(fill);
 
-        scene.add(buildRoom(showcase));
+        scene.add(buildRoom(showcase, theme));
         var pet = buildPet(key);
+        addAccessories(pet, level);
         scene.add(pet.group);
 
         var weak = status === 'WEAK';

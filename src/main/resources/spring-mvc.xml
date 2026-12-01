@@ -35,6 +35,7 @@
             <mvc:mapping path="/species/**"/>
             <mvc:mapping path="/journal/**"/>
             <mvc:mapping path="/handbook/**"/>
+            <mvc:mapping path="/achievements/**"/>
             <mvc:mapping path="/report/**"/>
             <mvc:mapping path="/user/**"/>
             <bean class="com.petdiary.interceptor.AuthInterceptor"/>

@@ -23,7 +23,11 @@
                         </c:if>
                     </a>
                     <div class="pet-name"><a href="${ctx}/pet/${p.id}"><c:out value="${p.nickname}"/></a></div>
-                    <div class="muted"><c:out value="${p.speciesName}"/></div>
+                    <div class="flex" style="justify-content:center;">
+                        <span class="level-badge">Lv.${p.level} · ${p.levelTitle}</span>
+                        <span class="tag tag-soft">亲密度 ${p.intimacy}</span>
+                    </div>
+                    <div class="mini-stats"><span><c:out value="${p.speciesName}"/></span><span>陪伴 ${p.companionDays} 天</span></div>
                     <div class="stats">
                         <div class="stat-row">
                             <span class="label">饥饿</span>

@@ -11,6 +11,10 @@
         <result property="hunger" column="hunger"/>
         <result property="mood" column="mood"/>
         <result property="health" column="health"/>
+        <result property="exp" column="exp"/>
+        <result property="level" column="level"/>
+        <result property="intimacy" column="intimacy"/>
+        <result property="roomTheme" column="room_theme"/>
         <result property="status" column="status"/>
         <result property="lastInteractTime" column="last_interact_time"/>
         <result property="lastSettleTime" column="last_settle_time"/>
@@ -24,6 +28,7 @@
 
     <sql id="JoinSql">
         SELECT p.id, p.owner_id, p.species_id, p.nickname, p.hunger, p.mood, p.health,
+               p.exp, p.level, p.intimacy, p.room_theme,
                p.status, p.last_interact_time, p.last_settle_time, p.create_time, p.is_public,
                u.nickname AS owner_name, s.name AS species_name, s.image_path AS species_image,
                s.model_key AS species_model_key
@@ -47,6 +52,13 @@
         WHERE p.is_public = 1 ORDER BY p.id DESC
     </select>
 
+    <select id="findTopByIntimacy" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        WHERE p.is_public = 1
+        ORDER BY p.intimacy DESC, p.level DESC, p.exp DESC
+        LIMIT #{limit}
+    </select>
+
     <select id="findAllWithOwner" resultMap="JoinedMap">
         <include refid="JoinSql"/>
         ORDER BY p.id DESC
@@ -65,9 +77,10 @@
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO pet (owner_id, species_id, nickname, hunger, mood, health, status,
+        INSERT INTO pet (owner_id, species_id, nickname, hunger, mood, health, exp, level, intimacy, room_theme, status,
                          last_interact_time, last_settle_time, is_public)
-        VALUES (#{ownerId}, #{speciesId}, #{nickname}, #{hunger}, #{mood}, #{health}, #{status},
+        VALUES (#{ownerId}, #{speciesId}, #{nickname}, #{hunger}, #{mood}, #{health},
+                #{exp}, #{level}, #{intimacy}, #{roomTheme}, #{status},
                 #{lastInteractTime}, #{lastSettleTime}, #{isPublic})
     </insert>
 
@@ -76,6 +89,9 @@
         SET hunger = #{hunger},
             mood = #{mood},
             health = #{health},
+            exp = #{exp},
+            level = #{level},
+            intimacy = #{intimacy},
             status = #{status},
             last_interact_time = #{lastInteractTime},
             last_settle_time = #{lastSettleTime}
@@ -88,6 +104,10 @@
 
     <update id="updatePublic">
         UPDATE pet SET is_public = #{isPublic} WHERE id = #{id}
+    </update>
+
+    <update id="updateRoomTheme">
+        UPDATE pet SET room_theme = #{theme} WHERE id = #{id}
     </update>
 
     <delete id="deleteById">

@@ -11,39 +11,37 @@
 
 <div class="grid cols-2">
     <div>
-        <h2>公开心得</h2>
+        <div class="section-head"><h2>公开心得</h2><span class="hand-note">大家替毛孩子写下的手账</span></div>
         <c:choose>
             <c:when test="${empty page.list}">
                 <div class="card empty">暂时没有公开心得</div>
             </c:when>
             <c:otherwise>
-                <div class="grid">
+                <div class="note-wall">
                     <c:forEach items="${page.list}" var="j">
-                        <article class="card">
-                            <div class="flex justify-between">
-                                <h3><c:out value="${j.title}"/></h3>
-                                <span class="muted"><c:out value="${j.authorName}"/> · <c:out value="${j.petName}"/></span>
+                        <article class="note">
+                            <div class="note-title"><c:out value="${j.title}"/></div>
+                            <div class="note-body"><c:out value="${j.content}"/></div>
+                            <div class="note-meta">
+                                <span><c:out value="${j.authorName}"/> · <c:out value="${j.petName}"/></span>
+                                <span>${fn:replace(j.updateTime, 'T', ' ')}</span>
                             </div>
-                            <p style="margin:8px 0;"><c:out value="${j.content}"/></p>
-                            <div class="flex justify-between">
-                                <span class="muted">${fn:replace(j.updateTime, 'T', ' ')}</span>
-                                <c:choose>
-                                    <c:when test="${not empty me}">
-                                        <details>
-                                            <summary class="muted" style="cursor:pointer;">举报</summary>
-                                            <form class="inline-form mt-16" method="post" action="${ctx}/report/create">
-                                                <input type="hidden" name="_csrf" value="${csrfToken}">
-                                                <input type="hidden" name="targetType" value="JOURNAL">
-                                                <input type="hidden" name="targetId" value="${j.id}">
-                                                <input type="hidden" name="from" value="/square">
-                                                <input type="text" name="reason" placeholder="填写举报理由" required style="width:200px;">
-                                                <button class="btn btn-small btn-danger" type="submit">提交</button>
-                                            </form>
-                                        </details>
-                                    </c:when>
-                                    <c:otherwise><a class="muted" href="${ctx}/login">登录后可举报</a></c:otherwise>
-                                </c:choose>
-                            </div>
+                            <c:choose>
+                                <c:when test="${not empty me}">
+                                    <details style="margin-top:8px;">
+                                        <summary class="muted" style="cursor:pointer;font-size:12px;">举报</summary>
+                                        <form class="inline-form mt-16" method="post" action="${ctx}/report/create">
+                                            <input type="hidden" name="_csrf" value="${csrfToken}">
+                                            <input type="hidden" name="targetType" value="JOURNAL">
+                                            <input type="hidden" name="targetId" value="${j.id}">
+                                            <input type="hidden" name="from" value="/square">
+                                            <input type="text" name="reason" placeholder="填写举报理由" required style="width:180px;">
+                                            <button class="btn btn-small btn-danger" type="submit">提交</button>
+                                        </form>
+                                    </details>
+                                </c:when>
+                                <c:otherwise><a class="muted" href="${ctx}/login" style="font-size:12px;">登录后可举报</a></c:otherwise>
+                            </c:choose>
                         </article>
                     </c:forEach>
                 </div>
@@ -57,7 +55,7 @@
     </div>
 
     <div>
-        <h2>公开宠物</h2>
+        <div class="section-head"><h2>公开宠物</h2><span class="hand-note">被主人介绍到广场的小家伙</span></div>
         <div class="grid cols-2">
             <c:forEach items="${pets}" var="p">
                 <div class="card pet-card">
@@ -67,11 +65,11 @@
                         </c:if>
                     </div>
                     <div class="pet-name"><c:out value="${p.nickname}"/></div>
-                    <div class="muted"><c:out value="${p.speciesName}"/> · <c:out value="${p.ownerName}"/></div>
+                    <div class="pet-meta"><c:out value="${p.speciesName}"/> · <c:out value="${p.ownerName}"/></div>
                     <div><span class="status-pill ${p.statusCss}">${p.statusText}</span></div>
                     <c:if test="${not empty me}">
                         <details>
-                            <summary class="muted" style="cursor:pointer;">举报该宠物</summary>
+                            <summary class="muted" style="cursor:pointer;font-size:12px;">举报该宠物</summary>
                             <form class="form mt-16" method="post" action="${ctx}/report/create">
                                 <input type="hidden" name="_csrf" value="${csrfToken}">
                                 <input type="hidden" name="targetType" value="PET">

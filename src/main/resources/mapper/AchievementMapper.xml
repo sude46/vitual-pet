@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petdiary.mapper.AchievementMapper">
+
+    <resultMap id="Map" type="Achievement">
+        <id property="id" column="id"/>
+        <result property="code" column="code"/>
+        <result property="name" column="name"/>
+        <result property="description" column="description"/>
+        <result property="icon" column="icon"/>
+        <result property="sortNo" column="sort_no"/>
+        <result property="unlockTime" column="unlock_time"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="Map">
+        SELECT id, code, name, description, icon, sort_no, NULL AS unlock_time
+        FROM achievement ORDER BY sort_no, id
+    </select>
+
+    <select id="findByUser" resultMap="Map">
+        SELECT a.id, a.code, a.name, a.description, a.icon, a.sort_no, ua.unlock_time
+        FROM achievement a
+        LEFT JOIN user_achievement ua ON ua.achievement_id = a.id AND ua.user_id = #{userId}
+        ORDER BY a.sort_no, a.id
+    </select>
+
+    <insert id="unlock">
+        INSERT IGNORE INTO user_achievement (user_id, achievement_id)
+        VALUES (#{userId}, #{achievementId})
+    </insert>
+
+    <select id="countPets" resultType="int">
+        SELECT COUNT(*) FROM pet WHERE owner_id = #{userId}
+    </select>
+
+    <select id="maxLevel" resultType="int">
+        SELECT COALESCE(MAX(level), 0) FROM pet WHERE owner_id = #{userId}
+    </select>
+
+    <select id="maxIntimacy" resultType="int">
+        SELECT COALESCE(MAX(intimacy), 0) FROM pet WHERE owner_id = #{userId}
+    </select>
+
+    <select id="countCare" resultType="int">
+        SELECT COUNT(*) FROM care_diary WHERE user_id = #{userId}
+    </select>
+
+    <select id="countApprovedJournals" resultType="int">
+        SELECT COUNT(*) FROM owner_journal WHERE user_id = #{userId} AND audit_status = 'APPROVED'
+    </select>
+
+    <select id="countSpecies" resultType="int">
+        SELECT COUNT(DISTINCT species_id) FROM pet WHERE owner_id = #{userId}
+    </select>
+</mapper>
