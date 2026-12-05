@@ -209,7 +209,7 @@
     </div>
 </div>
 
-<div class="tabs">
+<div class="tabs" id="diary">
     <a class="${tab == 'care' ? 'active' : ''}" href="${ctx}/pet/${pet.id}?tab=care">培养日记</a>
     <a class="${tab == 'inner' ? 'active' : ''}" href="${ctx}/pet/${pet.id}?tab=inner">内心日记</a>
     <a class="${tab == 'journals' ? 'active' : ''}" href="${ctx}/pet/${pet.id}?tab=journals">主人心得</a>
