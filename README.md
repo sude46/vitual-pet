@@ -212,3 +212,28 @@ powershell -ExecutionPolicy Bypass -File scripts\run-tomcat.ps1
 9. 个人主页导出 HTML 记录；
 10. 管理员后台“立即结算” → 回前台查看属性下降与新的内心日记；
 11. 管理员禁用用户、上下架道具、删除宠物等后台操作。
+
+## 9. 自动化测试（JUnit 5）
+
+项目内置 39 个自动化测试，覆盖工具类与服务层核心业务。
+
+运行前需保证 MySQL 已启动，且已执行 `sql/init.sql` 初始化数据库。测试与开发共用同一个数据库，
+但每个用例都运行在事务中并在结束后自动回滚，不会污染演示数据；测试容器不启用定时结算任务。
+
+```powershell
+cd e:\virtual-pet
+mvn test
+```
+
+| 测试类 | 覆盖内容 |
+| --- | --- |
+| `PasswordUtilTest` | 随机盐 + SHA-256 格式、正确/错误密码、非法存储格式 |
+| `StatusUtilTest` | 状态优先级、0–100 边界裁剪、动作与审核文案映射 |
+| `UserServiceTest` | 注册登录、重复用户名、密码长度、账号禁用、修改密码、注册赠礼 |
+| `PetServiceTest` | 领养默认值、3 只上限、互动成长、5 次升级、装扮 4 件上限与非法值、主题校验、排行榜只含公开宠物 |
+| `JournalServiceTest` | 公开心得审核闭环、私密隔离、驳回原因必填、修改后重新待审、越权校验 |
+| `SettlementServiceTest` | 结算属性衰减、刚互动不衰减、属性不低于 0 |
+| `AchievementServiceTest` | 首次领养与 3 种宠物成就解锁、重复刷新幂等 |
+
+`mvn test` 会输出 `Tests run: 39, Failures: 0, Errors: 0`。
+
