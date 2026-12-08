@@ -22,7 +22,7 @@ public class CareDiaryServiceImpl implements CareDiaryService {
     @Override
     public PageResult<CareDiary> pageByPet(Long petId, int page, int size) {
         long total = careDiaryMapper.countByPet(petId);
-        List<CareDiary> list = careDiaryMapper.findByPet(petId, (page - 1) * size, size);
+        List<CareDiary> list = careDiaryMapper.findByPet(petId, PageResult.offset(page, size), size);
         return new PageResult<>(list, page, size, total);
     }
 
@@ -32,6 +32,11 @@ public class CareDiaryServiceImpl implements CareDiaryService {
             throw new BizException("请选择日期");
         }
         return careDiaryMapper.findByPetBetween(petId, date.atStartOfDay(), date.plusDays(1).atStartOfDay());
+    }
+
+    @Override
+    public List<CareDiary> listAllByPet(Long petId) {
+        return careDiaryMapper.findAllByPet(petId);
     }
 
     @Override
@@ -57,7 +62,7 @@ public class CareDiaryServiceImpl implements CareDiaryService {
     @Override
     public PageResult<CareDiary> pageAll(int page, int size) {
         long total = careDiaryMapper.countAll();
-        List<CareDiary> list = careDiaryMapper.findAll((page - 1) * size, size);
+        List<CareDiary> list = careDiaryMapper.findAll(PageResult.offset(page, size), size);
         return new PageResult<>(list, page, size, total);
     }
 

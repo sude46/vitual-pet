@@ -27,7 +27,7 @@
                     <div class="flex">
                         <a class="btn btn-small" href="${ctx}/journal/edit/${j.id}">编辑</a>
                         <form method="post" action="${ctx}/journal/delete/${j.id}" class="inline-form"
-                              onsubmit="return confirm('确定删除这篇心得吗？');">
+                              data-confirm="确定删除这篇心得吗？">
                             <input type="hidden" name="_csrf" value="${csrfToken}">
                             <button class="btn btn-small btn-danger" type="submit">删除</button>
                         </form>

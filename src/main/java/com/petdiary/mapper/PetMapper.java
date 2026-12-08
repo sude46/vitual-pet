@@ -3,6 +3,7 @@ package com.petdiary.mapper;
 import com.petdiary.entity.Pet;
 import org.apache.ibatis.annotations.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface PetMapper {
@@ -17,6 +18,10 @@ public interface PetMapper {
 
     List<Pet> findPublic();
 
+    List<Pet> findPublicPage(@Param("offset") int offset, @Param("limit") int limit);
+
+    long countPublic();
+
     List<Pet> findTopByIntimacy(@Param("limit") int limit);
 
     List<Pet> findAllWithOwner();
@@ -26,6 +31,8 @@ public interface PetMapper {
     int insert(Pet pet);
 
     int updateAttributes(Pet pet);
+
+    int updateSettlement(@Param("pet") Pet pet, @Param("expectedSettleTime") LocalDateTime expectedSettleTime);
 
     int updateStatus(@Param("id") Long id, @Param("status") String status);
 

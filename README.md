@@ -170,10 +170,11 @@ powershell -ExecutionPolicy Bypass -File scripts\run-tomcat.ps1 -Port 8080
 - 三项属性范围均为 0–100，所有变更统一做边界裁剪。
 - 状态优先级：健康 < 30 为虚弱；否则饥饿 < 30 为饥饿；否则心情 < 30 为低落；其余为正常。
 - 每次结算：饥饿 -5；若饥饿 < 30，心情与健康再各 -3。若一个结算间隔内有过互动，本轮不衰减。
+- 单次结算最多补算 288 个周期（约 1 天），可通过 `pet.settle.max.steps` 调整；每只宠物独立事务，避免长事务和互相影响。
 
 ### 7.3 内心日记生成规则
 
-- 触发：本次结算属性或状态发生变化，或距该宠物上一条内心日记已超过一个结算间隔。
+- 触发：本次结算属性或状态发生变化，或距该宠物上一条内心日记已超过 `pet.inner.diary.interval.minutes`（默认 60 分钟），避免每 5 分钟生成一条。
 - 标签优先级：虚弱 → 最近一次互动（喂食 / 玩耍 / 道具）→ 饥饿 → 心情 > 80 → 长时间未互动 → 正常。
 - 模板表 `inner_template` 按标签存放多条文案，生成时随机取一条。
 
@@ -182,11 +183,14 @@ powershell -ExecutionPolicy Bypass -File scripts\run-tomcat.ps1 -Port 8080
 - 会话保存登录用户，未登录访问受限路径由 `AuthInterceptor` 跳转登录；管理员路径由 `AdminInterceptor` 二次校验角色。
 - 所有写操作带 CSRF Token（`CsrfFilter` + 表单隐藏域）；文件上传表单把 Token 放在查询串上，AJAX 请求通过 `X-CSRF-Token` 请求头携带。
 - 密码使用 BCrypt（cost 10）存储；旧版“随机盐 + SHA-256”账号在登录成功后自动升级为 BCrypt，不影响已有演示数据。
-- 登录失败防护：同一用户名 + IP 连续失败 5 次锁定 10 分钟，可通过 `app.properties` 调整。
+- 登录失败防护：同一用户名 + IP 连续失败 5 次锁定 10 分钟，可通过 `app.properties` 调整；失败记录闲置 60 分钟后自动清理，避免随机用户名撑大内存。
 - 宠物 ID 统一做归属校验，不能操作他人宠物。
 - 上传限制：仅 jpg/png/gif，单文件 ≤ 2MB；同时校验文件头魔数，要求扩展名与真实图片类型一致，随机文件名保存到容器外置目录。
-- 安全响应头：`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy` 与兼容模式 CSP。
-- 金币扣减使用 `SELECT ... FOR UPDATE` 行锁，避免并发购买导致余额透支；签到通过 `(user_id, checkin_date)` 唯一键防止重复领取。
+- 安全响应头：`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`；CSP 已收紧为 `script-src 'self'`，页面脚本全部外置。
+- 会话 Cookie 通过 `META-INF/context.xml` 设置 `SameSite=Lax`。
+- 密码长度 6–64 位，且不超过 BCrypt 可处理的 72 字节。
+- 金币扣减使用 `SELECT ... FOR UPDATE` 行锁，避免并发购买导致余额透支；签到通过 `(user_id, checkin_date)` 唯一键防止重复领取；互动收益先锁用户行再统计当日上限。
+- 数据库连接可通过 `-Djdbc.url`、`-Djdbc.username`、`-Djdbc.password` 覆盖（`applicationContext.xml` 已设置 `system-properties-mode="OVERRIDE"`），生产环境不要把真实密码写进仓库。
 
 ### 7.5 3D 宠物小屋
 
@@ -212,14 +216,17 @@ powershell -ExecutionPolicy Bypass -File scripts\run-tomcat.ps1 -Port 8080
 ### 7.7 定时任务
 
 `SettlementServiceImpl` 上的 `@Scheduled` 每 5 分钟执行一次（间隔可通过 `app.properties` 的 `pet.settle.interval.ms` 调整），首次延迟 30 秒。
+每只宠物在独立的 `TransactionTemplate` 中结算，失败只影响当只宠物；结算只更新属性、状态和结算时间，并用旧值做条件更新，避免覆盖结算期间用户刚完成的互动。
 后台“立即结算”按钮与定时任务调用同一套业务逻辑，仅用于演示。
 
 ### 7.8 金币与商店
 
 - 金币余额保存在 `user.coins`，新用户默认 50，所有变动写入 `coin_log`（含变动值、原因与变动后余额），方便核对与展示流水。
 - 收入来源：每日签到 +10（`daily_checkin` 表按用户和日期唯一）；喂食 / 玩耍 / 使用道具每次 +2，通过按日汇总 `coin_log` 控制每日最多 20。
-- 支出：在 `/shop` 购买上架道具，价格取 `item.price`（后台可维护，默认 30）。
+- 支出：在 `/shop` 购买上架道具，价格取 `item.price`（后台可维护，默认 30，最低 1 金币）。
 - 并发安全：扣款前对用户行执行 `SELECT ... FOR UPDATE`，余额不足直接抛出业务异常；购买成功后背包 `user_item` 不存在则新增、已存在则累加数量。
+- 道具下架只影响购买，已经买进背包的道具仍然可以正常使用。
+- 宠物三项属性都满时，互动不再增加经验、亲密度与金币，避免刷成长。
 - 页面展示：余额、签到状态、商品卡片（属性变化与价格）以及最近 10 条金币流水。
 
 ## 8. 演示路径建议
@@ -239,7 +246,7 @@ powershell -ExecutionPolicy Bypass -File scripts\run-tomcat.ps1 -Port 8080
 
 ## 9. 自动化测试（JUnit 5）
 
-项目内置 51 个自动化测试，覆盖工具类与服务层核心业务。
+项目内置 55 个自动化测试，覆盖工具类与服务层核心业务。
 
 运行前需保证 MySQL 已启动，且已执行 `sql/init.sql` 初始化数据库。测试与开发共用同一个数据库，
 但每个用例都运行在事务中并在结束后自动回滚，不会污染演示数据；测试容器不启用定时结算任务。
@@ -255,14 +262,14 @@ mvn test
 | `PasswordUpgradeTest` | 旧密码登录成功后自动升级为 BCrypt |
 | `LoginAttemptServiceTest` | 连续失败锁定、成功登录后计数清零 |
 | `StatusUtilTest` | 状态优先级、0–100 边界裁剪、动作与审核文案映射 |
-| `UserServiceTest` | 注册登录、重复用户名、密码长度、账号禁用、修改密码、注册赠礼 |
+| `UserServiceTest` | 注册登录、重复用户名、密码长度与上限、账号禁用、修改密码、注册赠礼 |
 | `PetServiceTest` | 领养默认值、3 只上限、互动成长、5 次升级、装扮 4 件上限与非法值、主题校验、排行榜只含公开宠物 |
 | `JournalServiceTest` | 公开心得审核闭环、私密隔离、驳回原因必填、修改后重新待审、越权校验 |
 | `SettlementServiceTest` | 结算属性衰减、刚互动不衰减、属性不低于 0 |
 | `AchievementServiceTest` | 首次领养与 3 种宠物成就解锁、重复刷新幂等 |
-| `EconomyServiceTest` | 签到奖励与重复签到、购买扣款与背包累加、余额不足、下架道具、互动金币每日上限 |
+| `EconomyServiceTest` | 签到奖励与重复签到、购买扣款与背包累加、余额不足、下架道具不能购买但可使用、售价必须大于 0、属性已满不再刷成长、互动金币每日上限 |
 | `CascadeDeleteTest` | 删除用户 / 宠物时级联清理相关数据 |
 | `UploadServiceTest` | 图片魔数校验、扩展名与真实类型一致性 |
 
-`mvn test` 会输出 `Tests run: 51, Failures: 0, Errors: 0`。
+`mvn test` 会输出 `Tests run: 55, Failures: 0, Errors: 0`。
 

@@ -1,6 +1,7 @@
 package com.petdiary.service;
 
 import com.petdiary.entity.Pet;
+import com.petdiary.util.PageResult;
 
 import java.util.List;
 
@@ -31,6 +32,8 @@ public interface PetService {
     List<Pet> listAll();
 
     List<Pet> listPublic();
+
+    PageResult<Pet> pagePublic(int page, int size);
 
     List<Pet> topByIntimacy(int limit);
 

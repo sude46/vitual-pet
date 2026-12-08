@@ -32,6 +32,12 @@
         LIMIT #{offset}, #{limit}
     </select>
 
+    <select id="findAllByPet" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        WHERE c.pet_id = #{petId}
+        ORDER BY c.create_time DESC, c.id DESC
+    </select>
+
     <select id="findByPetBetween" resultMap="JoinedMap">
         <include refid="JoinSql"/>
         WHERE c.pet_id = #{petId}

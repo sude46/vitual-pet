@@ -62,6 +62,12 @@ class UserServiceTest extends BaseServiceTest {
     }
 
     @Test
+    @DisplayName("密码过长时注册失败")
+    void registerTooLongPassword() {
+        assertBiz(() -> userService.register(uniqueName(), "a".repeat(65), "长密码"), "密码过长");
+    }
+
+    @Test
     @DisplayName("账号被禁用后不能登录")
     void disabledUserCannotLogin() {
         User user = newUser();

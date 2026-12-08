@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Context>
+    <!-- 会话 Cookie 增加 SameSite=Lax，降低跨站请求携带会话的风险 -->
+    <CookieProcessor sameSiteCookies="lax"/>
+</Context>

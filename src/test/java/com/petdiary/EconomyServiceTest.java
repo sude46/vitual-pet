@@ -114,6 +114,51 @@ class EconomyServiceTest extends BaseServiceTest {
     }
 
     @Test
+    @DisplayName("已下架道具仍可从背包使用")
+    void offShelfItemCanStillBeUsed() {
+        User user = newUser();
+        Pet pet = newPet(user);
+        Item item = cheapestItem();
+        shopService.buy(user.getId(), item.getId());
+        itemService.toggle(item.getId());
+
+        petService.useItem(pet.getId(), user.getId(), item.getId());
+        assertEquals(0, userItemMapper.findOne(user.getId(), item.getId()).getQuantity());
+        assertEquals("ITEM", careDiaryMapper.findLatestByPet(pet.getId()).getActionType());
+    }
+
+    @Test
+    @DisplayName("售价必须大于 0")
+    void itemPriceMustBePositive() {
+        Item item = new Item();
+        item.setName("免费道具");
+        item.setDescription("测试用");
+        item.setHungerDelta(1);
+        item.setMoodDelta(1);
+        item.setHealthDelta(1);
+        item.setPrice(0);
+        assertBiz(() -> itemService.save(item), "1 到 9999");
+    }
+
+    @Test
+    @DisplayName("属性已满时不再获得经验、亲密度与金币")
+    void fullStatsInteractionDoesNotFarmGrowth() {
+        User user = newUser();
+        Pet pet = newPet(user);
+        pet.setHunger(100);
+        pet.setMood(100);
+        pet.setHealth(100);
+        petMapper.updateAttributes(pet);
+
+        petService.feed(pet.getId(), user.getId());
+
+        Pet after = petMapper.findById(pet.getId());
+        assertEquals(0, after.getExp());
+        assertEquals(5, after.getIntimacy());
+        assertEquals(50, coinService.balance(user.getId()));
+    }
+
+    @Test
     @DisplayName("互动奖励每 2 金币一次，每日封顶 20 金币")
     void interactionRewardHasDailyLimit() {
         User user = newUser();

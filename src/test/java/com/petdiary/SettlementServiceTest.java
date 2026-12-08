@@ -67,7 +67,7 @@ class SettlementServiceTest extends BaseServiceTest {
 
         Pet after = petMapper.findById(pet.getId());
         assertEquals(0, after.getHunger());
-        assertEquals(32, after.getMood());
-        assertEquals(32, after.getHealth());
+        assertEquals(0, after.getMood());
+        assertEquals(0, after.getHealth());
     }
 }

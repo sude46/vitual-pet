@@ -26,10 +26,14 @@ public class SquareController {
     }
 
     @GetMapping("/square")
-    public String square(@RequestParam(defaultValue = "1") int page, Model model) {
+    public String square(@RequestParam(defaultValue = "1") int page,
+                         @RequestParam(defaultValue = "1") int pp,
+                         Model model) {
         PageResult<OwnerJournal> result = journalService.square(page, PAGE_SIZE);
+        PageResult<Pet> petPage = petService.pagePublic(pp, PAGE_SIZE);
         model.addAttribute("page", result);
-        model.addAttribute("pets", petService.listPublic());
+        model.addAttribute("petPage", petPage);
+        model.addAttribute("pets", petPage.getList());
         return "square";
     }
 

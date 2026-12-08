@@ -21,9 +21,9 @@
     </bean>
 
     <!-- 静态资源 -->
-    <mvc:resources mapping="/static/**" location="/static/"/>
+    <mvc:resources mapping="/static/**" location="/static/" cache-period="3600"/>
     <!-- 上传的图片存放在容器目录，通过 /uploads/** 访问 -->
-    <mvc:resources mapping="/uploads/**" location="file:${upload.dir}/"/>
+    <mvc:resources mapping="/uploads/**" location="file:${upload.dir}/" cache-period="600"/>
 
     <!-- Servlet 3.0 文件上传解析器 -->
     <bean id="multipartResolver" class="org.springframework.web.multipart.support.StandardServletMultipartResolver"/>

@@ -50,7 +50,7 @@
                             </form>
                         </c:if>
                         <form method="post" action="${ctx}/admin/journals/${j.id}/delete" class="inline-form"
-                              onsubmit="return confirm('确定删除这条心得吗？');">
+                              data-confirm="确定删除这条心得吗？">
                             <input type="hidden" name="_csrf" value="${csrfToken}">
                             <input type="hidden" name="status" value="${status}">
                             <button class="btn btn-small btn-danger" type="submit">删除</button>

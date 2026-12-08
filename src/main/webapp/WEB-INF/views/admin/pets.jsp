@@ -25,7 +25,7 @@
                     <td>${p.isPublic == 1 ? '是' : '否'}</td>
                     <td class="actions">
                         <form method="post" action="${ctx}/admin/pets/${p.id}/delete" class="inline-form"
-                              onsubmit="return confirm('删除宠物会同时删除其三类日记，确定吗？');">
+                              data-confirm="删除宠物会同时删除其三类日记，确定吗？">
                             <input type="hidden" name="_csrf" value="${csrfToken}">
                             <button class="btn btn-small btn-danger" type="submit">删除</button>
                         </form>

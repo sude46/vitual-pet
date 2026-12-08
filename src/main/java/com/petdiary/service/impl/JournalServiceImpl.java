@@ -31,7 +31,7 @@ public class JournalServiceImpl implements JournalService {
     @Override
     public PageResult<OwnerJournal> mine(Long userId, int page, int size) {
         long total = journalMapper.countByUser(userId);
-        List<OwnerJournal> list = journalMapper.findByUser(userId, (page - 1) * size, size);
+        List<OwnerJournal> list = journalMapper.findByUser(userId, PageResult.offset(page, size), size);
         return new PageResult<>(list, page, size, total);
     }
 
@@ -119,7 +119,7 @@ public class JournalServiceImpl implements JournalService {
     @Override
     public PageResult<OwnerJournal> square(int page, int size) {
         long total = journalMapper.countApprovedPublic();
-        List<OwnerJournal> list = journalMapper.findApprovedPublic((page - 1) * size, size);
+        List<OwnerJournal> list = journalMapper.findApprovedPublic(PageResult.offset(page, size), size);
         return new PageResult<>(list, page, size, total);
     }
 
@@ -127,7 +127,7 @@ public class JournalServiceImpl implements JournalService {
     public PageResult<OwnerJournal> auditPage(String status, int page, int size) {
         String queryStatus = status == null || status.isBlank() ? null : status;
         long total = queryStatus == null ? countPendingLike() : journalMapper.countByAuditStatus(queryStatus);
-        List<OwnerJournal> list = journalMapper.findForAudit(queryStatus, (page - 1) * size, size);
+        List<OwnerJournal> list = journalMapper.findForAudit(queryStatus, PageResult.offset(page, size), size);
         return new PageResult<>(list, page, size, total);
     }
 

@@ -23,7 +23,7 @@
                     <td>${fn:replace(d.createTime, 'T', ' ')}</td>
                     <td>
                         <form method="post" action="${ctx}/admin/inner-diaries/${d.id}/delete" class="inline-form"
-                              onsubmit="return confirm('确定删除这条内心日记吗？');">
+                              data-confirm="确定删除这条内心日记吗？">
                             <input type="hidden" name="_csrf" value="${csrfToken}">
                             <button class="btn btn-small btn-danger" type="submit">删除</button>
                         </form>

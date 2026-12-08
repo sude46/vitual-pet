@@ -33,6 +33,10 @@ $serverXml = Join-Path $runtimeBase "conf\server.xml"
 $connectors = $serverConfig.SelectNodes("//Connector[@port='8080']")
 if ($connectors.Count -gt 0) {
     $connectors[0].SetAttribute("port", "$Port")
+    # 开启静态资源压缩，减少 Three.js / CSS 等首屏传输体积
+    $connectors[0].SetAttribute("compression", "on")
+    $connectors[0].SetAttribute("compressionMinSize", "1024")
+    $connectors[0].SetAttribute("compressibleMimeType", "text/html,text/plain,text/css,text/javascript,application/javascript,application/json,image/svg+xml")
     $serverConfig.Save($serverXml)
 }
 

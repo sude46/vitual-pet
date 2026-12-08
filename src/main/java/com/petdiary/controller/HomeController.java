@@ -28,7 +28,7 @@ public class HomeController {
     @GetMapping("/")
     public String index(HttpSession session, Model model) {
         model.addAttribute("journals", journalService.square(1, 3).getList());
-        List<Pet> publicPets = petService.listPublic();
+        List<Pet> publicPets = petService.pagePublic(1, 6).getList();
         model.addAttribute("pets", publicPets);
         model.addAttribute("heroPet", pickHeroPet(session, publicPets));
         return "index";

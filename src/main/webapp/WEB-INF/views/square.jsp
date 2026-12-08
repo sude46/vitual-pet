@@ -46,9 +46,9 @@
                     </c:forEach>
                 </div>
                 <div class="pager">
-                    <c:if test="${page.hasPrev}"><a href="${ctx}/square?page=${page.page - 1}">上一页</a></c:if>
+                    <c:if test="${page.hasPrev}"><a href="${ctx}/square?page=${page.page - 1}&amp;pp=${petPage.page}">上一页</a></c:if>
                     <span>第 ${page.page} / ${page.totalPages} 页</span>
-                    <c:if test="${page.hasNext}"><a href="${ctx}/square?page=${page.page + 1}">下一页</a></c:if>
+                    <c:if test="${page.hasNext}"><a href="${ctx}/square?page=${page.page + 1}&amp;pp=${petPage.page}">下一页</a></c:if>
                 </div>
             </c:otherwise>
         </c:choose>
@@ -92,6 +92,13 @@
                 <div class="card empty">暂无公开宠物</div>
             </c:if>
         </div>
+        <c:if test="${not empty pets}">
+            <div class="pager">
+                <c:if test="${petPage.hasPrev}"><a href="${ctx}/square?page=${page.page}&amp;pp=${petPage.page - 1}">上一页</a></c:if>
+                <span>第 ${petPage.page} / ${petPage.totalPages} 页</span>
+                <c:if test="${petPage.hasNext}"><a href="${ctx}/square?page=${page.page}&amp;pp=${petPage.page + 1}">下一页</a></c:if>
+            </div>
+        </c:if>
     </div>
 </div>
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>

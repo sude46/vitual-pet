@@ -11,6 +11,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.HexFormat;
 
@@ -26,6 +28,18 @@ public class CsrfFilter implements Filter {
             throws IOException, ServletException {
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse resp = (HttpServletResponse) response;
+
+        // 静态资源不创建会话、不校验 Token，避免每个 CSS/JS/图片请求都产生会话
+        String path = req.getRequestURI();
+        String contextPath = req.getContextPath();
+        if (contextPath != null && !contextPath.isEmpty() && path.startsWith(contextPath)) {
+            path = path.substring(contextPath.length());
+        }
+        if (path.startsWith("/static/") || path.startsWith("/uploads/") || "/favicon.ico".equals(path)) {
+            chain.doFilter(request, response);
+            return;
+        }
+
         HttpSession session = req.getSession(true);
 
         String token = (String) session.getAttribute(WebUtil.CSRF_TOKEN);
@@ -42,7 +56,8 @@ public class CsrfFilter implements Filter {
             if (submitted == null || submitted.isBlank()) {
                 submitted = req.getParameter("_csrf");
             }
-            if (submitted == null || !submitted.equals(token)) {
+            if (submitted == null || !MessageDigest.isEqual(
+                    token.getBytes(StandardCharsets.UTF_8), submitted.getBytes(StandardCharsets.UTF_8))) {
                 resp.sendError(HttpServletResponse.SC_FORBIDDEN, "表单校验失败，请刷新页面后重试");
                 return;
             }

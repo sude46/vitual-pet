@@ -55,6 +55,17 @@
         WHERE p.is_public = 1 ORDER BY p.id DESC
     </select>
 
+    <select id="findPublicPage" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        WHERE p.is_public = 1
+        ORDER BY p.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countPublic" resultType="long">
+        SELECT COUNT(*) FROM pet WHERE is_public = 1
+    </select>
+
     <select id="findTopByIntimacy" resultMap="JoinedMap">
         <include refid="JoinSql"/>
         WHERE p.is_public = 1
@@ -101,6 +112,20 @@
             last_interact_time = #{lastInteractTime},
             last_settle_time = #{lastSettleTime}
         WHERE id = #{id}
+    </update>
+
+    <!-- 结算只写属性/状态/结算时间；last_settle_time 与 last_interact_time 做条件更新，
+         避免覆盖结算期间用户刚完成的互动 -->
+    <update id="updateSettlement">
+        UPDATE pet
+        SET hunger = #{pet.hunger},
+            mood = #{pet.mood},
+            health = #{pet.health},
+            status = #{pet.status},
+            last_settle_time = #{pet.lastSettleTime}
+        WHERE id = #{pet.id}
+          AND last_settle_time &lt;=&gt; #{expectedSettleTime,jdbcType=TIMESTAMP}
+          AND last_interact_time &lt;=&gt; #{pet.lastInteractTime,jdbcType=TIMESTAMP}
     </update>
 
     <update id="updateStatus">

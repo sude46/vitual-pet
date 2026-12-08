@@ -19,6 +19,7 @@ import com.petdiary.model.PetCatalog;
 import com.petdiary.service.CoinService;
 import com.petdiary.service.HandbookService;
 import com.petdiary.service.PetService;
+import com.petdiary.util.PageResult;
 import com.petdiary.util.StatusUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -136,7 +137,11 @@ public class PetServiceImpl implements PetService {
     @Transactional
     public void feed(Long petId, Long userId) {
         Pet pet = getForOwner(petId, userId);
+        int h = pet.getHunger(), m = pet.getMood(), s = pet.getHealth();
         String summary = applyChange(pet, 15, 2, 5);
+        if (!isEffective(pet, h, m, s)) {
+            return;
+        }
         afterInteract(pet);
         saveCareDiary(pet, userId, DiaryAction.FEED, null, summary, null);
         coinService.earnForInteraction(userId);
@@ -146,7 +151,11 @@ public class PetServiceImpl implements PetService {
     @Transactional
     public void play(Long petId, Long userId) {
         Pet pet = getForOwner(petId, userId);
+        int h = pet.getHunger(), m = pet.getMood(), s = pet.getHealth();
         String summary = applyChange(pet, -5, 15, -2);
+        if (!isEffective(pet, h, m, s)) {
+            return;
+        }
         afterInteract(pet);
         saveCareDiary(pet, userId, DiaryAction.PLAY, null, summary, null);
         coinService.earnForInteraction(userId);
@@ -157,12 +166,16 @@ public class PetServiceImpl implements PetService {
     public void useItem(Long petId, Long userId, Long itemId) {
         Pet pet = getForOwner(petId, userId);
         Item item = itemMapper.findById(itemId);
-        if (item == null || item.getOnShelf() == null || item.getOnShelf() != 1) {
-            throw new BizException("该道具不存在或已下架");
+        if (item == null) {
+            throw new BizException("该道具不存在");
         }
         UserItem owned = userItemMapper.findOne(userId, itemId);
         if (owned == null || owned.getQuantity() == null || owned.getQuantity() < 1) {
             throw new BizException("你没有该道具了");
+        }
+        int h = pet.getHunger(), m = pet.getMood(), s = pet.getHealth();
+        if (!willChange(h, m, s, item.getHungerDelta(), item.getMoodDelta(), item.getHealthDelta())) {
+            throw new BizException("宠物属性已满，暂时不需要使用该道具");
         }
         int affected = userItemMapper.decrease(userId, itemId, 1);
         if (affected != 1) {
@@ -187,6 +200,19 @@ public class PetServiceImpl implements PetService {
         int dm = pet.getMood() - beforeMood;
         int dsh = pet.getHealth() - beforeHealth;
         return "饥饿 " + signed(dh) + "，心情 " + signed(dm) + "，健康 " + signed(dsh);
+    }
+
+    private boolean isEffective(Pet pet, int beforeHunger, int beforeMood, int beforeHealth) {
+        return beforeHunger != pet.getHunger()
+                || beforeMood != pet.getMood()
+                || beforeHealth != pet.getHealth();
+    }
+
+    private boolean willChange(int hunger, int mood, int health,
+                               int hungerDelta, int moodDelta, int healthDelta) {
+        return StatusUtil.clamp(hunger + hungerDelta) != hunger
+                || StatusUtil.clamp(mood + moodDelta) != mood
+                || StatusUtil.clamp(health + healthDelta) != health;
     }
 
     private String signed(int value) {
@@ -306,6 +332,13 @@ public class PetServiceImpl implements PetService {
     @Override
     public List<Pet> listPublic() {
         return petMapper.findPublic();
+    }
+
+    @Override
+    public PageResult<Pet> pagePublic(int page, int size) {
+        long total = petMapper.countPublic();
+        List<Pet> list = petMapper.findPublicPage(PageResult.offset(page, size), Math.max(1, size));
+        return new PageResult<>(list, page, size, total);
     }
 
     @Override

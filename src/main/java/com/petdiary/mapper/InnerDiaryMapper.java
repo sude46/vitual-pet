@@ -11,6 +11,8 @@ public interface InnerDiaryMapper {
                                @Param("offset") int offset,
                                @Param("limit") int limit);
 
+    List<InnerDiary> findAllByPet(Long petId);
+
     long countByPet(Long petId);
 
     InnerDiary findLatestByPet(Long petId);

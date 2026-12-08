@@ -12,6 +12,8 @@ public interface CareDiaryMapper {
                               @Param("offset") int offset,
                               @Param("limit") int limit);
 
+    List<CareDiary> findAllByPet(Long petId);
+
     List<CareDiary> findByPetBetween(@Param("petId") Long petId,
                                      @Param("start") LocalDateTime start,
                                      @Param("end") LocalDateTime end);

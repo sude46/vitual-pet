@@ -22,6 +22,7 @@ import com.petdiary.util.PasswordUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -88,9 +89,7 @@ public class UserServiceImpl implements UserService {
         if (username == null || !USERNAME_PATTERN.matcher(username.trim()).matches()) {
             throw new BizException("用户名需为 3-20 位字母、数字或下划线");
         }
-        if (rawPassword == null || rawPassword.length() < 6) {
-            throw new BizException("密码不能少于 6 位");
-        }
+        validatePassword(rawPassword, "密码");
         String name = username.trim();
         if (userMapper.findByUsername(name) != null) {
             throw new BizException("用户名已被占用");
@@ -107,6 +106,16 @@ public class UserServiceImpl implements UserService {
         user.setStatus(1);
         userMapper.insert(user);
         grantStarterItems(user.getId());
+    }
+
+    /** 密码长度 6-64 位，且不超过 BCrypt 可处理的 72 字节 */
+    private void validatePassword(String password, String label) {
+        if (password == null || password.length() < 6) {
+            throw new BizException(label + "不能少于 6 位");
+        }
+        if (password.length() > 64 || password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new BizException(label + "过长，请控制在 64 个字符以内");
+        }
     }
 
     private void grantStarterItems(Long userId) {
@@ -140,9 +149,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void changePassword(Long userId, String oldPassword, String newPassword) {
-        if (newPassword == null || newPassword.length() < 6) {
-            throw new BizException("新密码不能少于 6 位");
-        }
+        validatePassword(newPassword, "新密码");
         User user = userMapper.findById(userId);
         if (user == null) {
             throw new BizException("用户不存在");
@@ -156,7 +163,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public PageResult<User> page(int page, int size) {
         long total = userMapper.count();
-        List<User> list = userMapper.findPage((page - 1) * size, size);
+        List<User> list = userMapper.findPage(PageResult.offset(page, size), size);
         return new PageResult<>(list, page, size, total);
     }
 

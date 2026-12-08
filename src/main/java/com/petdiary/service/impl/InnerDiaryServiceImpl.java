@@ -20,14 +20,19 @@ public class InnerDiaryServiceImpl implements InnerDiaryService {
     @Override
     public PageResult<InnerDiary> pageByPet(Long petId, int page, int size) {
         long total = innerDiaryMapper.countByPet(petId);
-        List<InnerDiary> list = innerDiaryMapper.findByPet(petId, (page - 1) * size, size);
+        List<InnerDiary> list = innerDiaryMapper.findByPet(petId, PageResult.offset(page, size), size);
         return new PageResult<>(list, page, size, total);
+    }
+
+    @Override
+    public List<InnerDiary> listAllByPet(Long petId) {
+        return innerDiaryMapper.findAllByPet(petId);
     }
 
     @Override
     public PageResult<InnerDiary> pageAll(int page, int size) {
         long total = innerDiaryMapper.countAll();
-        List<InnerDiary> list = innerDiaryMapper.findAll((page - 1) * size, size);
+        List<InnerDiary> list = innerDiaryMapper.findAll(PageResult.offset(page, size), size);
         return new PageResult<>(list, page, size, total);
     }
 

@@ -2,6 +2,7 @@ package com.petdiary.service;
 
 import com.petdiary.exception.BizException;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -19,6 +20,10 @@ public class LoginAttemptService {
 
     @Value("${login.lock.minutes:10}")
     private int lockMinutes = 10;
+
+    /** 超过该时长未再失败的记录会被清理，避免随机用户名撑大内存 */
+    @Value("${login.attempt.idle.minutes:60}")
+    private int idleMinutes = 60;
 
     private final Map<String, Attempt> attempts = new ConcurrentHashMap<>();
 
@@ -45,6 +50,7 @@ public class LoginAttemptService {
                 next = new Attempt();
             }
             next.count++;
+            next.lastAttempt = now;
             if (next.count >= maxAttempts) {
                 next.lockedUntil = now + lockMinutes * 60000L;
             }
@@ -56,6 +62,17 @@ public class LoginAttemptService {
         attempts.remove(key);
     }
 
+    /** 定期清理过期/长期未使用的记录，防止内存无限增长 */
+    @Scheduled(fixedDelayString = "${login.attempt.cleanup.ms:600000}")
+    public void cleanup() {
+        long now = System.currentTimeMillis();
+        long idleCutoff = now - idleMinutes * 60000L;
+        attempts.entrySet().removeIf(e -> {
+            Attempt a = e.getValue();
+            return a.lockedUntil <= now && a.lastAttempt < idleCutoff;
+        });
+    }
+
     public static String key(String username, String ip) {
         String name = username == null ? "" : username.trim().toLowerCase();
         return name + "|" + (ip == null ? "" : ip);
@@ -64,5 +81,6 @@ public class LoginAttemptService {
     private static class Attempt {
         private int count;
         private long lockedUntil;
+        private long lastAttempt;
     }
 }

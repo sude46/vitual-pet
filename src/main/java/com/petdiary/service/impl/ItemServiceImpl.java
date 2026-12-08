@@ -66,8 +66,8 @@ public class ItemServiceImpl implements ItemService {
         if (item.getPrice() == null) {
             item.setPrice(30);
         }
-        if (item.getPrice() < 0 || item.getPrice() > 9999) {
-            throw new BizException("道具价格需在 0 到 9999 金币之间");
+        if (item.getPrice() < 1 || item.getPrice() > 9999) {
+            throw new BizException("道具价格需在 1 到 9999 金币之间");
         }
     }
 

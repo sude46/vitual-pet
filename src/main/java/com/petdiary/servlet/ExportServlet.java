@@ -68,8 +68,8 @@ public class ExportServlet extends HttpServlet {
                 response.sendError(HttpServletResponse.SC_FORBIDDEN, "只能导出自己的宠物记录");
                 return;
             }
-            List<CareDiary> careDiaries = careDiaryService.pageByPet(petId, 1, 1000).getList();
-            List<InnerDiary> innerDiaries = innerDiaryService.pageByPet(petId, 1, 1000).getList();
+            List<CareDiary> careDiaries = careDiaryService.listAllByPet(petId);
+            List<InnerDiary> innerDiaries = innerDiaryService.listAllByPet(petId);
             List<OwnerJournal> journals = journalService.mineByPet(user.getId(), petId);
             Map<String, List<Handbook>> handbook = handbookService.grouped(user.getId());
 

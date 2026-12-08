@@ -16,7 +16,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -36,18 +37,29 @@ public class SettlementServiceImpl implements SettlementService {
     private final InnerDiaryMapper innerDiaryMapper;
     private final InnerTemplateMapper innerTemplateMapper;
     private final HandbookService handbookService;
+    private final TransactionTemplate transactionTemplate;
 
     @Value("${pet.settle.interval.ms:300000}")
     private long intervalMs;
 
+    /** 单次结算最多补算的周期数，默认 288（5 分钟一次约等于 1 天） */
+    @Value("${pet.settle.max.steps:288}")
+    private int maxSteps;
+
+    /** 内心日记的最小生成间隔，默认 60 分钟，避免每 5 分钟刷一条 */
+    @Value("${pet.inner.diary.interval.minutes:60}")
+    private long innerDiaryIntervalMinutes;
+
     public SettlementServiceImpl(PetMapper petMapper, CareDiaryMapper careDiaryMapper,
                                  InnerDiaryMapper innerDiaryMapper, InnerTemplateMapper innerTemplateMapper,
-                                 HandbookService handbookService) {
+                                 HandbookService handbookService,
+                                 PlatformTransactionManager transactionManager) {
         this.petMapper = petMapper;
         this.careDiaryMapper = careDiaryMapper;
         this.innerDiaryMapper = innerDiaryMapper;
         this.innerTemplateMapper = innerTemplateMapper;
         this.handbookService = handbookService;
+        this.transactionTemplate = new TransactionTemplate(transactionManager);
     }
 
     @Scheduled(fixedDelayString = "${pet.settle.interval.ms:300000}",
@@ -58,14 +70,18 @@ public class SettlementServiceImpl implements SettlementService {
     }
 
     @Override
-    @Transactional
     public int settleAll() {
         LocalDateTime now = LocalDateTime.now();
         List<Pet> pets = petMapper.findAllForSettle();
         int changedCount = 0;
         for (Pet pet : pets) {
-            if (settleOne(pet, now)) {
-                changedCount++;
+            try {
+                Boolean changed = transactionTemplate.execute(status -> settleOne(pet, now));
+                if (Boolean.TRUE.equals(changed)) {
+                    changedCount++;
+                }
+            } catch (Exception e) {
+                log.error("宠物 {} 结算失败", pet.getId(), e);
             }
         }
         return changedCount;
@@ -76,7 +92,7 @@ public class SettlementServiceImpl implements SettlementService {
         int steps = 1;
         if (pet.getLastSettleTime() != null) {
             long elapsed = Duration.between(pet.getLastSettleTime(), now).toMinutes();
-            steps = (int) Math.min(6, Math.max(1, elapsed / intervalMinutes));
+            steps = (int) Math.min(maxSteps, Math.max(1, elapsed / intervalMinutes));
         }
 
         int beforeHunger = pet.getHunger();
@@ -96,8 +112,15 @@ public class SettlementServiceImpl implements SettlementService {
             }
         }
         pet.setStatus(StatusUtil.derive(pet.getHunger(), pet.getMood(), pet.getHealth()));
+
+        // 只更新结算相关字段，并用旧值做条件更新，避免覆盖结算期间用户刚完成的互动
+        LocalDateTime expectedSettleTime = pet.getLastSettleTime();
         pet.setLastSettleTime(now);
-        petMapper.updateAttributes(pet);
+        int updated = petMapper.updateSettlement(pet, expectedSettleTime);
+        if (updated == 0) {
+            // 宠物在结算期间被互动/被其他实例结算，本轮放弃，防止覆盖新数据
+            return false;
+        }
         handbookService.record(pet.getOwnerId(), "STATUS", pet.getStatus());
 
         boolean changed = beforeHunger != pet.getHunger()
@@ -108,7 +131,7 @@ public class SettlementServiceImpl implements SettlementService {
         InnerDiary latest = innerDiaryMapper.findLatestByPet(pet.getId());
         boolean diaryDue = latest == null
                 || latest.getCreateTime() == null
-                || latest.getCreateTime().isBefore(now.minusMinutes(intervalMinutes));
+                || latest.getCreateTime().isBefore(now.minusMinutes(innerDiaryIntervalMinutes));
         if (changed || diaryDue) {
             createInnerDiary(pet, now, intervalMinutes);
         }

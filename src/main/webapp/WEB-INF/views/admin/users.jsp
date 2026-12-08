@@ -33,7 +33,7 @@
                                 <button class="btn btn-small" type="submit">${u.status == 1 ? '禁用' : '解禁'}</button>
                             </form>
                             <form method="post" action="${ctx}/admin/users/${u.id}/delete" class="inline-form"
-                                  onsubmit="return confirm('删除用户会同时删除其宠物和日记，确定吗？');">
+                                  data-confirm="删除用户会同时删除其宠物和日记，确定吗？">
                                 <input type="hidden" name="_csrf" value="${csrfToken}">
                                 <button class="btn btn-small btn-danger" type="submit">删除</button>
                             </form>

@@ -15,9 +15,17 @@ public class PageResult<T> {
 
     public PageResult(List<T> list, int page, int size, long total) {
         this.list = list == null ? Collections.emptyList() : list;
-        this.page = page;
-        this.size = size;
+        this.page = Math.max(1, page);
+        this.size = Math.max(1, size);
         this.total = total;
+    }
+
+    /** 安全计算 SQL offset，避免 page<=0 或整型溢出导致 SQL 错误 */
+    public static int offset(int page, int size) {
+        int safePage = Math.max(1, page);
+        int safeSize = Math.max(1, size);
+        long offset = (long) (safePage - 1) * safeSize;
+        return (int) Math.min(offset, Integer.MAX_VALUE - safeSize);
     }
 
     public static <T> PageResult<T> empty(int page, int size) {

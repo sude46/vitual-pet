@@ -46,7 +46,7 @@ public class ReportServiceImpl implements ReportService {
         long total = queryStatus == null
                 ? reportMapper.countByStatus("PENDING") + reportMapper.countByStatus("HANDLED")
                 : reportMapper.countByStatus(queryStatus);
-        List<Report> list = reportMapper.findPage(queryStatus, (page - 1) * size, size);
+        List<Report> list = reportMapper.findPage(queryStatus, PageResult.offset(page, size), size);
         return new PageResult<>(list, page, size, total);
     }
 

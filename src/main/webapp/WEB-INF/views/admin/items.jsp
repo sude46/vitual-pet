@@ -26,7 +26,7 @@
             </div>
             <div class="field">
                 <label>售价（金币）</label>
-                <input type="number" name="price" value="30" min="0" max="9999" required>
+                <input type="number" name="price" value="30" min="1" max="9999" required>
             </div>
         </div>
         <div class="field">
@@ -66,7 +66,7 @@
                         <button class="btn btn-small" type="submit">${it.onShelf == 1 ? '下架' : '上架'}</button>
                     </form>
                     <form method="post" action="${ctx}/admin/items/${it.id}/delete" class="inline-form"
-                          onsubmit="return confirm('删除道具会同时清理用户背包中的该道具，确定吗？');">
+                          data-confirm="删除道具会同时清理用户背包中的该道具，确定吗？">
                         <input type="hidden" name="_csrf" value="${csrfToken}">
                         <button class="btn btn-small btn-danger" type="submit">删除</button>
                     </form>
@@ -99,7 +99,7 @@
                                 </div>
                                 <div class="field">
                                     <label>售价（金币）</label>
-                                    <input type="number" name="price" value="${empty it.price ? 30 : it.price}" min="0" max="9999" required>
+                                    <input type="number" name="price" value="${empty it.price ? 30 : it.price}" min="1" max="9999" required>
                                 </div>
                             </div>
                             <div class="field">

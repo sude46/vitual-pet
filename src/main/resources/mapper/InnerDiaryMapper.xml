@@ -26,6 +26,12 @@
         LIMIT #{offset}, #{limit}
     </select>
 
+    <select id="findAllByPet" resultMap="JoinedMap">
+        <include refid="JoinSql"/>
+        WHERE d.pet_id = #{petId}
+        ORDER BY d.create_time DESC, d.id DESC
+    </select>
+
     <select id="countByPet" resultType="long">
         SELECT COUNT(*) FROM inner_diary WHERE pet_id = #{petId}
     </select>

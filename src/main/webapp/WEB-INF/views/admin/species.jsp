@@ -75,7 +75,7 @@
                         <button class="btn btn-small" type="submit">${s.enabled == 1 ? '停用' : '启用'}</button>
                     </form>
                     <form method="post" action="${ctx}/admin/species/${s.id}/delete" class="inline-form"
-                          onsubmit="return confirm('确定删除该种类吗？');">
+                          data-confirm="确定删除该种类吗？">
                         <input type="hidden" name="_csrf" value="${csrfToken}">
                         <button class="btn btn-small btn-danger" type="submit">删除</button>
                     </form>
