@@ -24,6 +24,7 @@
             return; // 交给浏览器正常提交
         }
         event.preventDefault();
+        triggerReaction(form.getAttribute('data-pet-action'));
         form.setAttribute('data-busy', '1');
         var button = form.querySelector('button[type="submit"]');
         if (button) {
@@ -50,7 +51,6 @@
             });
         }).then(function (data) {
             updatePet(data);
-            triggerReaction(form.getAttribute('data-pet-action'));
             showToast((data.actionText || '互动成功') + ' · ' + (data.changeSummary || ''));
             try {
                 sessionStorage.removeItem('petdiary.scroll');
@@ -118,7 +118,7 @@
 
     function prependCareDiary(data) {
         var timeline = document.querySelector('#diary .timeline');
-        if (!timeline || !data.changeSummary) {
+        if (data.changed === false || !timeline || !data.changeSummary) {
             return;
         }
         var item = document.createElement('li');

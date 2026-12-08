@@ -15,6 +15,8 @@ public interface UserItemMapper {
 
     int increase(@Param("userId") Long userId, @Param("itemId") Long itemId, @Param("delta") int delta);
 
+    int addQuantity(@Param("userId") Long userId, @Param("itemId") Long itemId, @Param("delta") int delta);
+
     int decrease(@Param("userId") Long userId, @Param("itemId") Long itemId, @Param("delta") int delta);
 
     int deleteByItem(Long itemId);

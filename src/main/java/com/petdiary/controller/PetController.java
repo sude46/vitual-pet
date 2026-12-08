@@ -84,15 +84,15 @@ public class PetController {
 
     @PostMapping("/{id}/feed")
     public String feed(@PathVariable Long id, HttpSession session, RedirectAttributes ra) {
-        petService.feed(id, WebUtil.currentUser(session).getId());
-        ra.addFlashAttribute("msg", "喂食成功");
+        boolean changed = petService.feed(id, WebUtil.currentUser(session).getId());
+        ra.addFlashAttribute("msg", changed ? "喂食成功" : "属性已满，这次喂食没有变化");
         return "redirect:/pet/" + id + "?tab=care&react=feed";
     }
 
     @PostMapping("/{id}/play")
     public String play(@PathVariable Long id, HttpSession session, RedirectAttributes ra) {
-        petService.play(id, WebUtil.currentUser(session).getId());
-        ra.addFlashAttribute("msg", "玩耍成功");
+        boolean changed = petService.play(id, WebUtil.currentUser(session).getId());
+        ra.addFlashAttribute("msg", changed ? "玩耍成功" : "属性已满，这次玩耍没有变化");
         return "redirect:/pet/" + id + "?tab=care&react=play";
     }
 

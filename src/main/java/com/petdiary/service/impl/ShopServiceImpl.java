@@ -2,7 +2,6 @@ package com.petdiary.service.impl;
 
 import com.petdiary.constant.CoinReason;
 import com.petdiary.entity.Item;
-import com.petdiary.entity.UserItem;
 import com.petdiary.exception.BizException;
 import com.petdiary.mapper.ItemMapper;
 import com.petdiary.mapper.UserItemMapper;
@@ -38,18 +37,8 @@ public class ShopServiceImpl implements ShopService {
         if (item == null || item.getOnShelf() == null || item.getOnShelf() != 1) {
             throw new BizException("该道具已下架");
         }
-        int price = item.getPrice() == null ? 30 : item.getPrice();
+        int price = item.getPrice() == null || item.getPrice() < 1 ? 30 : item.getPrice();
         coinService.spend(userId, price, CoinReason.PURCHASE, "ITEM", itemId);
-
-        UserItem existing = userItemMapper.findOne(userId, itemId);
-        if (existing == null) {
-            UserItem userItem = new UserItem();
-            userItem.setUserId(userId);
-            userItem.setItemId(itemId);
-            userItem.setQuantity(1);
-            userItemMapper.insert(userItem);
-        } else {
-            userItemMapper.increase(userId, itemId, 1);
-        }
+        userItemMapper.addQuantity(userId, itemId, 1);
     }
 }

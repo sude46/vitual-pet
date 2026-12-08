@@ -135,30 +135,32 @@ public class PetServiceImpl implements PetService {
 
     @Override
     @Transactional
-    public void feed(Long petId, Long userId) {
+    public boolean feed(Long petId, Long userId) {
         Pet pet = getForOwner(petId, userId);
         int h = pet.getHunger(), m = pet.getMood(), s = pet.getHealth();
         String summary = applyChange(pet, 15, 2, 5);
         if (!isEffective(pet, h, m, s)) {
-            return;
+            return false;
         }
         afterInteract(pet);
         saveCareDiary(pet, userId, DiaryAction.FEED, null, summary, null);
         coinService.earnForInteraction(userId);
+        return true;
     }
 
     @Override
     @Transactional
-    public void play(Long petId, Long userId) {
+    public boolean play(Long petId, Long userId) {
         Pet pet = getForOwner(petId, userId);
         int h = pet.getHunger(), m = pet.getMood(), s = pet.getHealth();
         String summary = applyChange(pet, -5, 15, -2);
         if (!isEffective(pet, h, m, s)) {
-            return;
+            return false;
         }
         afterInteract(pet);
         saveCareDiary(pet, userId, DiaryAction.PLAY, null, summary, null);
         coinService.earnForInteraction(userId);
+        return true;
     }
 
     @Override

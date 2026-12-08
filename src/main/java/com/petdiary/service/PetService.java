@@ -17,9 +17,9 @@ public interface PetService {
 
     Pet get(Long petId);
 
-    void feed(Long petId, Long userId);
+    boolean feed(Long petId, Long userId);
 
-    void play(Long petId, Long userId);
+    boolean play(Long petId, Long userId);
 
     void useItem(Long petId, Long userId, Long itemId);
 

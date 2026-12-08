@@ -22,7 +22,7 @@
                i.hunger_delta, i.mood_delta, i.health_delta
         FROM user_item ui
         JOIN item i ON ui.item_id = i.id
-        WHERE ui.user_id = #{userId} AND i.on_shelf = 1 AND ui.quantity > 0
+        WHERE ui.user_id = #{userId} AND ui.quantity > 0
         ORDER BY i.id
     </select>
 
@@ -39,6 +39,13 @@
         UPDATE user_item SET quantity = quantity + #{delta}
         WHERE user_id = #{userId} AND item_id = #{itemId}
     </update>
+
+    <!-- 购买时原子累加，避免“先查后插”在并发下触发唯一键冲突 -->
+    <insert id="addQuantity">
+        INSERT INTO user_item (user_id, item_id, quantity)
+        VALUES (#{userId}, #{itemId}, #{delta})
+        ON DUPLICATE KEY UPDATE quantity = quantity + VALUES(quantity)
+    </insert>
 
     <update id="decrease">
         UPDATE user_item SET quantity = quantity - #{delta}

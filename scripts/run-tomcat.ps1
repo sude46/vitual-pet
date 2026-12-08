@@ -30,6 +30,9 @@ Copy-Item (Join-Path $CatalinaHome "conf\*") (Join-Path $runtimeBase "conf") -Re
 # 修改 HTTP Connector 端口（默认 8081，避免与本机 Docker/WSL 占用的 8080 冲突）
 $serverXml = Join-Path $runtimeBase "conf\server.xml"
 [xml]$serverConfig = Get-Content $serverXml -Raw
+# 关闭端口容易与其他 Tomcat 实例冲突；脚本以前台 run 方式启动，不需要 shutdown 端口
+$serverNode = $serverConfig.SelectSingleNode("/Server")
+if ($serverNode) { $serverNode.SetAttribute("port", "-1") }
 $connectors = $serverConfig.SelectNodes("//Connector[@port='8080']")
 if ($connectors.Count -gt 0) {
     $connectors[0].SetAttribute("port", "$Port")

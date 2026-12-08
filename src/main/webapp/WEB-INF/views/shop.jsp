@@ -27,7 +27,7 @@
     <c:otherwise>
         <div class="grid cols-3">
             <c:forEach items="${items}" var="it">
-                <c:set var="price" value="${empty it.price ? 30 : it.price}"/>
+                <c:set var="price" value="${empty it.price or it.price lt 1 ? 30 : it.price}"/>
                 <div class="card" style="text-align:center;">
                     <div class="pet-thumb" style="aspect-ratio:1/1;">
                         <c:if test="${not empty it.imagePath}">

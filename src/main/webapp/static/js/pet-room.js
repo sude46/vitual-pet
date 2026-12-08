@@ -912,6 +912,7 @@
                 pet.group.rotation.y = Math.sin(t * 0.5) * 0.16;
             }
             pet.group.position.y = baseY;
+            var baseRotation = pet.group.rotation.y;
 
             // 反应动画
             if (reaction) {
@@ -921,7 +922,8 @@
                     pet.group.position.y = baseY;
                 } else {
                     if (reaction.type === 'play') {
-                        pet.group.rotation.y += Math.PI * 2 * Math.min(1, k * 1.6);
+                        // 一次完整的跳跃转圈，避免原先每帧累加导致旋转过快
+                        pet.group.rotation.y = baseRotation + Math.PI * 2 * Math.min(1, k);
                         pet.group.position.y = baseY + Math.sin(Math.PI * k) * 0.5;
                     } else {
                         pet.group.position.y = baseY + Math.abs(Math.sin(k * Math.PI * 2)) * 0.32;

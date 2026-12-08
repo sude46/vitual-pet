@@ -329,7 +329,7 @@
     </c:otherwise>
 </c:choose>
 <script src="${ctx}/static/js/three.min.js"></script>
-<script src="${ctx}/static/js/pet-room.js"></script>
-<script src="${ctx}/static/js/pet-detail.js" defer></script>
-<script src="${ctx}/static/js/pet-actions.js" defer></script>
+<script src="${ctx}/static/js/pet-room.js?v=20261208b"></script>
+<script src="${ctx}/static/js/pet-detail.js?v=20261208b" defer></script>
+<script src="${ctx}/static/js/pet-actions.js?v=20261208b" defer></script>
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>

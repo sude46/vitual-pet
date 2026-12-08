@@ -37,15 +37,17 @@ public class PetActionApiController {
     @PostMapping("/{id}/feed")
     public ApiResult<PetActionView> feed(@PathVariable Long id, HttpSession session) {
         User user = requireUser(session);
-        petService.feed(id, user.getId());
-        return ApiResult.ok(view(id, user.getId(), "喂食成功"));
+        boolean changed = petService.feed(id, user.getId());
+        return ApiResult.ok(view(id, user.getId(),
+                changed ? "喂食成功" : "属性已满，这次喂食没有变化", changed));
     }
 
     @PostMapping("/{id}/play")
     public ApiResult<PetActionView> play(@PathVariable Long id, HttpSession session) {
         User user = requireUser(session);
-        petService.play(id, user.getId());
-        return ApiResult.ok(view(id, user.getId(), "玩耍成功"));
+        boolean changed = petService.play(id, user.getId());
+        return ApiResult.ok(view(id, user.getId(),
+                changed ? "玩耍成功" : "属性已满，这次玩耍没有变化", changed));
     }
 
     @PostMapping("/{id}/item")
@@ -54,7 +56,7 @@ public class PetActionApiController {
                                             HttpSession session) {
         User user = requireUser(session);
         petService.useItem(id, user.getId(), itemId);
-        return ApiResult.ok(view(id, user.getId(), "道具使用成功"));
+        return ApiResult.ok(view(id, user.getId(), "道具使用成功", true));
     }
 
     private User requireUser(HttpSession session) {
@@ -65,11 +67,12 @@ public class PetActionApiController {
         return user;
     }
 
-    private PetActionView view(Long petId, Long userId, String message) {
+    private PetActionView view(Long petId, Long userId, String message, boolean changed) {
         Pet pet = petService.getForOwner(petId, userId);
         CareDiary diary = careDiaryService.latestByPet(petId);
 
         PetActionView view = new PetActionView();
+        view.setChanged(changed);
         view.setPetId(pet.getId());
         view.setHunger(pet.getHunger());
         view.setMood(pet.getMood());
@@ -81,10 +84,15 @@ public class PetActionApiController {
         view.setStatusText(pet.getStatusText());
         view.setStatusCss(pet.getStatusCss());
         view.setLevelTitle(pet.getLevelTitle());
-        view.setActionText(diary == null ? null : diary.getActionText());
-        view.setChangeSummary(diary == null ? message : diary.getChangeSummary());
-        view.setCreateTime(diary == null || diary.getCreateTime() == null
-                ? null : diary.getCreateTime().format(TIME_FORMAT));
+        if (changed) {
+            view.setActionText(diary == null ? null : diary.getActionText());
+            view.setChangeSummary(diary == null ? message : diary.getChangeSummary());
+            view.setCreateTime(diary == null || diary.getCreateTime() == null
+                    ? null : diary.getCreateTime().format(TIME_FORMAT));
+        } else {
+            view.setActionText("无变化");
+            view.setChangeSummary(message);
+        }
         return view;
     }
 }

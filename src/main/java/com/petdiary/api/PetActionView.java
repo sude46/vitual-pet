@@ -19,6 +19,7 @@ public class PetActionView {
     private String actionText;
     private String changeSummary;
     private String createTime;
+    private boolean changed;
 
     public Long getPetId() {
         return petId;
@@ -130,5 +131,13 @@ public class PetActionView {
 
     public void setCreateTime(String createTime) {
         this.createTime = createTime;
+    }
+
+    public boolean isChanged() {
+        return changed;
+    }
+
+    public void setChanged(boolean changed) {
+        this.changed = changed;
     }
 }
