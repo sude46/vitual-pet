@@ -129,9 +129,15 @@ powershell -ExecutionPolicy Bypass -File scripts\run-tomcat.ps1
 ```
 
 脚本会执行 Maven 打包，在 `.runtime/tomcat` 建立独立的 `CATALINA_BASE`，复制配置与 WAR 后前台启动 Tomcat。
-访问 <http://localhost:8080/petdiary/>。
+默认访问 <http://localhost:8081/petdiary/>（本机 8080 常被 Docker/WSL 占用）。
 
-脚本顶部可修改 `CATALINA_HOME` 与 `JAVA_HOME`；默认值对应本机环境。
+脚本顶部可修改 `CATALINA_HOME` 与 `JAVA_HOME`；端口可通过 `-Port` 指定，例如：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\run-tomcat.ps1 -Port 8080
+```
+
+> 如果打开 `http://localhost:8080/` 看到的是其他项目，说明该端口已被 Docker/WSL 等服务占用，请改用脚本输出的 8081 地址。
 
 ### 方式二：IDEA + Smart Tomcat
 

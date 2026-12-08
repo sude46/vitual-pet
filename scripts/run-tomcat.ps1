@@ -1,7 +1,8 @@
-param(
+﻿param(
     [string]$CatalinaHome = "D:\mc_download\apache-tomcat-10.1.59\apache-tomcat-10.1.59",
     [string]$JdkHome = "D:\bellsoft-jdk17.0.12+10-windows-amd64\jdk-17.0.12",
-    [string]$ContextPath = "petdiary"
+    [string]$ContextPath = "petdiary",
+    [int]$Port = 8081
 )
 
 $ErrorActionPreference = "Stop"
@@ -26,11 +27,20 @@ foreach ($dir in @("conf", "logs", "temp", "webapps", "work")) {
 }
 Copy-Item (Join-Path $CatalinaHome "conf\*") (Join-Path $runtimeBase "conf") -Recurse -Force
 
+# 修改 HTTP Connector 端口（默认 8081，避免与本机 Docker/WSL 占用的 8080 冲突）
+$serverXml = Join-Path $runtimeBase "conf\server.xml"
+[xml]$serverConfig = Get-Content $serverXml -Raw
+$connectors = $serverConfig.SelectNodes("//Connector[@port='8080']")
+if ($connectors.Count -gt 0) {
+    $connectors[0].SetAttribute("port", "$Port")
+    $serverConfig.Save($serverXml)
+}
+
 $exploded = Join-Path $runtimeBase "webapps\$ContextPath"
 if (Test-Path $exploded) { Remove-Item $exploded -Recurse -Force }
 Copy-Item (Join-Path $projectRoot "target\$ContextPath.war") (Join-Path $runtimeBase "webapps\$ContextPath.war") -Force
 
-Write-Host "==> 启动 Tomcat：http://localhost:8080/$ContextPath/" -ForegroundColor Green
+Write-Host "==> 启动 Tomcat：http://localhost:$Port/$ContextPath/" -ForegroundColor Green
 $env:CATALINA_HOME = $CatalinaHome
 $env:CATALINA_BASE = $runtimeBase
 $env:JAVA_HOME = $JdkHome
