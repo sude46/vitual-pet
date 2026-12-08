@@ -1,10 +1,12 @@
 package com.petdiary.service.impl;
 
+import com.petdiary.constant.AuditStatus;
 import com.petdiary.entity.OwnerJournal;
 import com.petdiary.entity.Pet;
 import com.petdiary.exception.BizException;
 import com.petdiary.mapper.OwnerJournalMapper;
 import com.petdiary.mapper.PetMapper;
+import com.petdiary.mapper.ReportMapper;
 import com.petdiary.service.JournalService;
 import com.petdiary.util.PageResult;
 import org.springframework.stereotype.Service;
@@ -17,10 +19,13 @@ public class JournalServiceImpl implements JournalService {
 
     private final OwnerJournalMapper journalMapper;
     private final PetMapper petMapper;
+    private final ReportMapper reportMapper;
 
-    public JournalServiceImpl(OwnerJournalMapper journalMapper, PetMapper petMapper) {
+    public JournalServiceImpl(OwnerJournalMapper journalMapper, PetMapper petMapper,
+                              ReportMapper reportMapper) {
         this.journalMapper = journalMapper;
         this.petMapper = petMapper;
+        this.reportMapper = reportMapper;
     }
 
     @Override
@@ -59,7 +64,7 @@ public class JournalServiceImpl implements JournalService {
         journal.setContent(content.trim());
         boolean pub = isPublic != null && isPublic == 1;
         journal.setIsPublic(pub ? 1 : 0);
-        journal.setAuditStatus(pub ? "PENDING" : "PRIVATE");
+        journal.setAuditStatus(pub ? AuditStatus.PENDING : AuditStatus.PRIVATE);
         journal.setRejectReason(null);
         journalMapper.insert(journal);
     }
@@ -73,7 +78,7 @@ public class JournalServiceImpl implements JournalService {
         journal.setTitle(title.trim());
         journal.setContent(content.trim());
         journal.setIsPublic(pub ? 1 : 0);
-        journal.setAuditStatus(pub ? "PENDING" : "PRIVATE");
+        journal.setAuditStatus(pub ? AuditStatus.PENDING : AuditStatus.PRIVATE);
         journal.setRejectReason(null);
         journalMapper.update(journal);
     }
@@ -104,8 +109,10 @@ public class JournalServiceImpl implements JournalService {
     }
 
     @Override
+    @Transactional
     public void delete(Long id, Long userId) {
         getOwned(id, userId);
+        reportMapper.deleteByTarget("JOURNAL", id);
         journalMapper.deleteById(id);
     }
 
@@ -125,10 +132,10 @@ public class JournalServiceImpl implements JournalService {
     }
 
     private long countPendingLike() {
-        long privateCount = journalMapper.countByAuditStatus("PRIVATE");
-        long pending = journalMapper.countByAuditStatus("PENDING");
-        long approved = journalMapper.countByAuditStatus("APPROVED");
-        long rejected = journalMapper.countByAuditStatus("REJECTED");
+        long privateCount = journalMapper.countByAuditStatus(AuditStatus.PRIVATE);
+        long pending = journalMapper.countByAuditStatus(AuditStatus.PENDING);
+        long approved = journalMapper.countByAuditStatus(AuditStatus.APPROVED);
+        long rejected = journalMapper.countByAuditStatus(AuditStatus.REJECTED);
         return privateCount + pending + approved + rejected;
     }
 
@@ -138,26 +145,28 @@ public class JournalServiceImpl implements JournalService {
         if (journal == null) {
             throw new BizException("心得不存在");
         }
-        if (!"PENDING".equals(journal.getAuditStatus())) {
+        if (!AuditStatus.PENDING.equals(journal.getAuditStatus())) {
             throw new BizException("该心得不在待审核状态");
         }
         if (approve) {
-            journalMapper.updateAudit(id, "APPROVED", null);
+            journalMapper.updateAudit(id, AuditStatus.APPROVED, null);
         } else {
             if (reason == null || reason.isBlank()) {
                 throw new BizException("驳回请填写原因");
             }
-            journalMapper.updateAudit(id, "REJECTED", reason.trim());
+            journalMapper.updateAudit(id, AuditStatus.REJECTED, reason.trim());
         }
     }
 
     @Override
+    @Transactional
     public void deleteAdmin(Long id) {
+        reportMapper.deleteByTarget("JOURNAL", id);
         journalMapper.deleteById(id);
     }
 
     @Override
     public long countPending() {
-        return journalMapper.countByAuditStatus("PENDING");
+        return journalMapper.countByAuditStatus(AuditStatus.PENDING);
     }
 }

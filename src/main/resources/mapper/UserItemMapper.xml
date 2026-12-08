@@ -48,4 +48,8 @@
     <delete id="deleteByItem">
         DELETE FROM user_item WHERE item_id = #{itemId}
     </delete>
+
+    <delete id="deleteByUser">
+        DELETE FROM user_item WHERE user_id = #{userId}
+    </delete>
 </mapper>

@@ -18,4 +18,6 @@ public interface UserItemMapper {
     int decrease(@Param("userId") Long userId, @Param("itemId") Long itemId, @Param("delta") int delta);
 
     int deleteByItem(Long itemId);
+
+    int deleteByUser(Long userId);
 }

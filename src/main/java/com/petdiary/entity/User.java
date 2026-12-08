@@ -13,6 +13,7 @@ public class User {
     private String nickname;
     private String role;
     private Integer status;
+    private Integer coins;
     private LocalDateTime createTime;
 
     public boolean isAdmin() {
@@ -65,6 +66,14 @@ public class User {
 
     public void setStatus(Integer status) {
         this.status = status;
+    }
+
+    public Integer getCoins() {
+        return coins;
+    }
+
+    public void setCoins(Integer coins) {
+        this.coins = coins;
     }
 
     public LocalDateTime getCreateTime() {

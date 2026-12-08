@@ -18,4 +18,12 @@ public interface ReportMapper {
     long countByStatus(String status);
 
     int handle(@Param("id") Long id, @Param("adminNote") String adminNote);
+
+    int deleteByReporter(Long reporterId);
+
+    int deleteByUserTargets(Long userId);
+
+    int deleteByTarget(@Param("targetType") String targetType, @Param("targetId") Long targetId);
+
+    int deleteByPetTargets(Long petId);
 }

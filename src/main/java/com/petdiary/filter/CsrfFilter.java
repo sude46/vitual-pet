@@ -38,7 +38,10 @@ public class CsrfFilter implements Filter {
         req.setAttribute(WebUtil.CSRF_TOKEN, token);
 
         if ("POST".equalsIgnoreCase(req.getMethod())) {
-            String submitted = req.getParameter("_csrf");
+            String submitted = req.getHeader("X-CSRF-Token");
+            if (submitted == null || submitted.isBlank()) {
+                submitted = req.getParameter("_csrf");
+            }
             if (submitted == null || !submitted.equals(token)) {
                 resp.sendError(HttpServletResponse.SC_FORBIDDEN, "表单校验失败，请刷新页面后重试");
                 return;

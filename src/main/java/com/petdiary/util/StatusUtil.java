@@ -1,14 +1,18 @@
 package com.petdiary.util;
 
+import com.petdiary.constant.AuditStatus;
+import com.petdiary.constant.DiaryAction;
+import com.petdiary.constant.PetStatus;
+
 /**
  * 宠物状态与动作文案工具
  */
 public final class StatusUtil {
 
-    public static final String NORMAL = "NORMAL";
-    public static final String HUNGRY = "HUNGRY";
-    public static final String LOW = "LOW";
-    public static final String WEAK = "WEAK";
+    public static final String NORMAL = PetStatus.NORMAL;
+    public static final String HUNGRY = PetStatus.HUNGRY;
+    public static final String LOW = PetStatus.LOW;
+    public static final String WEAK = PetStatus.WEAK;
 
     private StatusUtil() {
     }
@@ -66,15 +70,15 @@ public final class StatusUtil {
             return "系统记录";
         }
         switch (actionType) {
-            case "ADOPT":
+            case DiaryAction.ADOPT:
                 return "领养";
-            case "FEED":
+            case DiaryAction.FEED:
                 return "喂食";
-            case "PLAY":
+            case DiaryAction.PLAY:
                 return "玩耍";
-            case "ITEM":
+            case DiaryAction.ITEM:
                 return "使用道具";
-            case "SYSTEM":
+            case DiaryAction.SYSTEM:
                 return "系统结算";
             default:
                 return "系统记录";
@@ -86,11 +90,11 @@ public final class StatusUtil {
             return "私密";
         }
         switch (auditStatus) {
-            case "PENDING":
+            case AuditStatus.PENDING:
                 return "待审核";
-            case "APPROVED":
+            case AuditStatus.APPROVED:
                 return "已通过";
-            case "REJECTED":
+            case AuditStatus.REJECTED:
                 return "已驳回";
             default:
                 return "私密";

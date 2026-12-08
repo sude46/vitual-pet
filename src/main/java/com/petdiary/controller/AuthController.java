@@ -2,6 +2,7 @@ package com.petdiary.controller;
 
 import com.petdiary.entity.User;
 import com.petdiary.exception.BizException;
+import com.petdiary.service.LoginAttemptService;
 import com.petdiary.service.UserService;
 import com.petdiary.util.WebUtil;
 import jakarta.servlet.http.HttpServletRequest;
@@ -16,9 +17,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class AuthController {
 
     private final UserService userService;
+    private final LoginAttemptService loginAttemptService;
 
-    public AuthController(UserService userService) {
+    public AuthController(UserService userService, LoginAttemptService loginAttemptService) {
         this.userService = userService;
+        this.loginAttemptService = loginAttemptService;
     }
 
     @GetMapping("/login")
@@ -40,8 +43,18 @@ public class AuthController {
                         @RequestParam String password,
                         @RequestParam(required = false) String redirect,
                         HttpServletRequest request, Model model) {
+        String key = LoginAttemptService.key(username, request.getRemoteAddr());
+        try {
+            loginAttemptService.checkAllowed(key);
+        } catch (BizException e) {
+            model.addAttribute("error", e.getMessage());
+            model.addAttribute("username", username);
+            model.addAttribute("redirect", redirect);
+            return "login";
+        }
         try {
             User user = userService.login(username, password);
+            loginAttemptService.onSuccess(key);
             HttpSession session = request.getSession(true);
             request.changeSessionId();
             session.setAttribute(WebUtil.SESSION_USER, user);
@@ -50,6 +63,7 @@ public class AuthController {
             }
             return "redirect:" + (isSafe(redirect) ? redirect : "/");
         } catch (BizException e) {
+            loginAttemptService.onFailure(key);
             model.addAttribute("error", e.getMessage());
             model.addAttribute("username", username);
             model.addAttribute("redirect", redirect);
@@ -106,16 +120,26 @@ public class AuthController {
     public String adminLogin(@RequestParam String username,
                              @RequestParam String password,
                              HttpServletRequest request, Model model) {
+        String key = LoginAttemptService.key(username, request.getRemoteAddr());
+        try {
+            loginAttemptService.checkAllowed(key);
+        } catch (BizException e) {
+            model.addAttribute("error", e.getMessage());
+            model.addAttribute("username", username);
+            return "admin/login";
+        }
         try {
             User user = userService.login(username, password);
             if (!user.isAdmin()) {
                 throw new BizException("该账号不是管理员");
             }
+            loginAttemptService.onSuccess(key);
             HttpSession session = request.getSession(true);
             request.changeSessionId();
             session.setAttribute(WebUtil.SESSION_USER, user);
             return "redirect:/admin/dashboard";
         } catch (BizException e) {
+            loginAttemptService.onFailure(key);
             model.addAttribute("error", e.getMessage());
             model.addAttribute("username", username);
             return "admin/login";

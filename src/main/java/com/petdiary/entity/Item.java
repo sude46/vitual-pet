@@ -13,6 +13,7 @@ public class Item {
     private Integer hungerDelta;
     private Integer moodDelta;
     private Integer healthDelta;
+    private Integer price;
     private String imagePath;
     private Integer onShelf;
     private LocalDateTime createTime;
@@ -63,6 +64,14 @@ public class Item {
 
     public void setHealthDelta(Integer healthDelta) {
         this.healthDelta = healthDelta;
+    }
+
+    public Integer getPrice() {
+        return price;
+    }
+
+    public void setPrice(Integer price) {
+        this.price = price;
     }
 
     public String getImagePath() {

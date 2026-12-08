@@ -15,7 +15,8 @@
         <context:exclude-filter type="annotation" expression="org.springframework.stereotype.Controller"/>
     </context:component-scan>
 
-    <context:property-placeholder location="classpath:jdbc.properties,classpath:app.properties"/>
+    <context:property-placeholder location="classpath:jdbc.properties,classpath:app.properties"
+                                  system-properties-mode="OVERRIDE"/>
 
     <!-- 数据源（HikariCP） -->
     <bean id="dataSource" class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">

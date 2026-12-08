@@ -10,6 +10,7 @@
         <result property="hungerDelta" column="hunger_delta"/>
         <result property="moodDelta" column="mood_delta"/>
         <result property="healthDelta" column="health_delta"/>
+        <result property="price" column="price"/>
         <result property="imagePath" column="image_path"/>
         <result property="onShelf" column="on_shelf"/>
         <result property="createTime" column="create_time"/>
@@ -28,8 +29,8 @@
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO item (name, description, hunger_delta, mood_delta, health_delta, image_path, on_shelf)
-        VALUES (#{name}, #{description}, #{hungerDelta}, #{moodDelta}, #{healthDelta}, #{imagePath}, #{onShelf})
+        INSERT INTO item (name, description, hunger_delta, mood_delta, health_delta, price, image_path, on_shelf)
+        VALUES (#{name}, #{description}, #{hungerDelta}, #{moodDelta}, #{healthDelta}, #{price}, #{imagePath}, #{onShelf})
     </insert>
 
     <update id="update">
@@ -38,7 +39,8 @@
             description = #{description},
             hunger_delta = #{hungerDelta},
             mood_delta = #{moodDelta},
-            health_delta = #{healthDelta}
+            health_delta = #{healthDelta},
+            price = #{price}
         <if test="imagePath != null and imagePath != ''">
             , image_path = #{imagePath}
         </if>

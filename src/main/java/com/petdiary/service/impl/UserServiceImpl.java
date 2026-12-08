@@ -1,14 +1,18 @@
 package com.petdiary.service.impl;
 
+import com.petdiary.constant.Role;
 import com.petdiary.entity.Item;
 import com.petdiary.entity.User;
 import com.petdiary.entity.UserItem;
 import com.petdiary.exception.BizException;
+import com.petdiary.mapper.AchievementMapper;
 import com.petdiary.mapper.CareDiaryMapper;
+import com.petdiary.mapper.HandbookMapper;
 import com.petdiary.mapper.InnerDiaryMapper;
 import com.petdiary.mapper.ItemMapper;
 import com.petdiary.mapper.OwnerJournalMapper;
 import com.petdiary.mapper.PetMapper;
+import com.petdiary.mapper.ReportMapper;
 import com.petdiary.mapper.UserItemMapper;
 import com.petdiary.mapper.UserMapper;
 import com.petdiary.entity.Pet;
@@ -34,10 +38,15 @@ public class UserServiceImpl implements UserService {
     private final CareDiaryMapper careDiaryMapper;
     private final InnerDiaryMapper innerDiaryMapper;
     private final OwnerJournalMapper ownerJournalMapper;
+    private final ReportMapper reportMapper;
+    private final HandbookMapper handbookMapper;
+    private final AchievementMapper achievementMapper;
 
     public UserServiceImpl(UserMapper userMapper, ItemMapper itemMapper, UserItemMapper userItemMapper,
                            PetMapper petMapper, CareDiaryMapper careDiaryMapper,
-                           InnerDiaryMapper innerDiaryMapper, OwnerJournalMapper ownerJournalMapper) {
+                           InnerDiaryMapper innerDiaryMapper, OwnerJournalMapper ownerJournalMapper,
+                           ReportMapper reportMapper, HandbookMapper handbookMapper,
+                           AchievementMapper achievementMapper) {
         this.userMapper = userMapper;
         this.itemMapper = itemMapper;
         this.userItemMapper = userItemMapper;
@@ -45,6 +54,9 @@ public class UserServiceImpl implements UserService {
         this.careDiaryMapper = careDiaryMapper;
         this.innerDiaryMapper = innerDiaryMapper;
         this.ownerJournalMapper = ownerJournalMapper;
+        this.reportMapper = reportMapper;
+        this.handbookMapper = handbookMapper;
+        this.achievementMapper = achievementMapper;
     }
 
     @Override
@@ -58,6 +70,9 @@ public class UserServiceImpl implements UserService {
         }
         if (user.getStatus() == null || user.getStatus() != 1) {
             throw new BizException("该账号已被禁用，请联系管理员");
+        }
+        if (PasswordUtil.needsUpgrade(user.getPassword())) {
+            userMapper.updatePassword(user.getId(), PasswordUtil.encode(rawPassword));
         }
         return user;
     }
@@ -88,7 +103,7 @@ public class UserServiceImpl implements UserService {
             throw new BizException("昵称不能超过 20 个字符");
         }
         user.setNickname(nick);
-        user.setRole("USER");
+        user.setRole(Role.USER);
         user.setStatus(1);
         userMapper.insert(user);
         grantStarterItems(user.getId());
@@ -170,6 +185,9 @@ public class UserServiceImpl implements UserService {
         if (id.equals(operatorId)) {
             throw new BizException("不能删除当前登录账号");
         }
+        // 先清理举报，子查询依赖宠物和心得仍然存在
+        reportMapper.deleteByReporter(id);
+        reportMapper.deleteByUserTargets(id);
         List<Pet> pets = petMapper.findByOwner(id);
         for (Pet pet : pets) {
             careDiaryMapper.deleteByPet(pet.getId());
@@ -177,6 +195,9 @@ public class UserServiceImpl implements UserService {
             ownerJournalMapper.deleteByPet(pet.getId());
             petMapper.deleteById(pet.getId());
         }
+        userItemMapper.deleteByUser(id);
+        handbookMapper.deleteByUser(id);
+        achievementMapper.deleteByUser(id);
         userMapper.deleteById(id);
     }
 

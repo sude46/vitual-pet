@@ -33,6 +33,8 @@ Java Web 课程设计项目，采用经典 **SSM（Spring + Spring MVC + MyBatis
 - 亲密度排行榜：按公开宠物的亲密度、等级排序，展示陪伴天数
 - 宠物主页：饥饿 / 心情 / 健康进度条、等级与经验条、状态标签、最近一条内心日记
 - 互动：喂食、玩耍、使用背包道具；属性变化实时汇总
+- 金币经济：每日签到 +10 金币；喂食 / 玩耍 / 使用道具每次 +2 金币，每日上限 20
+- 金币商店：用金币购买上架道具并自动放入背包，展示余额与最近 10 条金币流水
 - 培养日记：分页查看、按日期筛选、补写备注
 - 内心日记：只读，以便签墙形式展示系统按规则生成的正文
 - 主人心得：新增 / 编辑 / 删除；公开后进入待审核
@@ -48,7 +50,7 @@ Java Web 课程设计项目，采用经典 **SSM（Spring + Spring MVC + MyBatis
 - 数据总览：用户数、宠物数、待审心得、未处理举报
 - 用户管理：分页、禁用 / 解禁、删除（级联清理宠物与日记）
 - 宠物种类管理：新增 / 编辑 / 上传图片 / 启停 / 删除
-- 道具管理：新增 / 编辑 / 上传图片 / 上下架 / 删除
+- 道具管理：新增 / 编辑 / 上传图片 / 设置售价 / 上下架 / 删除
 - 心得审核：待审 / 已通过 / 已驳回 / 全部，可填写驳回原因
 - 举报处理：标记已处理并填写备注
 - 宠物管理：查看全部宠物、删除（级联清理日记）
@@ -69,16 +71,16 @@ virtual-pet
    │  ├─ mapper/                    # MyBatis Mapper 接口
    │  ├─ entity/                    # 实体
    │  ├─ interceptor/               # 登录拦截、管理员拦截
-   │  ├─ filter/                    # UTF-8 编码、CSRF Token
+   │  ├─ filter/                    # UTF-8 编码、CSRF Token、安全响应头
    │  ├─ listener/                  # 启动初始化上传目录
    │  ├─ servlet/                   # 原生导出 Servlet
-   │  └─ util/                      # 分页、密码、状态工具
+   │  └─ util/                      # 分页、密码（BCrypt）、状态工具
    ├─ resources
    │  ├─ applicationContext.xml     # 根容器
    │  ├─ spring-mvc.xml             # MVC 容器
    │  ├─ mybatis-config.xml
    │  ├─ jdbc.properties / app.properties
-   │  └─ mapper/                    # 12 个 Mapper XML
+   │  └─ mapper/                    # 14 个 Mapper XML
    └─ webapp
       ├─ WEB-INF/web.xml            # Listener、Filter、Servlet 注册
       ├─ WEB-INF/views/             # JSP 页面
@@ -92,7 +94,7 @@ cd e:\virtual-pet
 cmd /c "mysql -u root -p --default-character-set=utf8mb4 < sql\init.sql"
 ```
 
-脚本会创建数据库 `petdiary`、应用账号 `petdiary / PetDiary@2026`，以及 13 张表和演示数据。
+脚本会创建数据库 `petdiary`、应用账号 `petdiary / PetDiary@2026`，以及 15 张表和演示数据。
 脚本可重复执行（开头会 DROP 并重建表）。
 
 如果数据库是旧版本，按顺序执行增量脚本即可，不会清空已有数据：
@@ -103,6 +105,8 @@ mysql -u petdiary -p --default-character-set=utf8mb4 petdiary -e "source sql/upg
 mysql -u petdiary -p --default-character-set=utf8mb4 petdiary -e "source sql/upgrade_v4_room.sql"
 mysql -u petdiary -p --default-character-set=utf8mb4 petdiary -e "source sql/upgrade_v5_dress.sql"
 mysql -u petdiary -p --default-character-set=utf8mb4 petdiary -e "source sql/upgrade_v6_multi_dress.sql"
+mysql -u petdiary -p --default-character-set=utf8mb4 petdiary -e "source sql/upgrade_v7_integrity_indexes.sql"
+mysql -u petdiary -p --default-character-set=utf8mb4 petdiary -e "source sql/upgrade_v8_economy.sql"
 ```
 
 | 脚本 | 内容 |
@@ -112,6 +116,8 @@ mysql -u petdiary -p --default-character-set=utf8mb4 petdiary -e "source sql/upg
 | `upgrade_v4_room.sql` | 3D 小屋主题字段 |
 | `upgrade_v5_dress.sql` | 宠物头饰、项圈颜色与小屋摆件字段 |
 | `upgrade_v6_multi_dress.sql` | 头饰升级为逗号分隔的多装饰字段（最多 4 件） |
+| `upgrade_v7_integrity_indexes.sql` | 排行榜、举报、广场查询所需复合索引 |
+| `upgrade_v8_economy.sql` | 金币余额、道具售价、金币流水与每日签到表 |
 
 ## 5. 构建与运行
 
@@ -168,10 +174,13 @@ powershell -ExecutionPolicy Bypass -File scripts\run-tomcat.ps1
 ### 7.4 权限与安全
 
 - 会话保存登录用户，未登录访问受限路径由 `AuthInterceptor` 跳转登录；管理员路径由 `AdminInterceptor` 二次校验角色。
-- 所有写操作带 CSRF Token（`CsrfFilter` + 表单隐藏域）；文件上传表单把 Token 放在查询串上。
-- 密码使用“随机盐 + SHA-256”存储，格式为 `盐$哈希`。
+- 所有写操作带 CSRF Token（`CsrfFilter` + 表单隐藏域）；文件上传表单把 Token 放在查询串上，AJAX 请求通过 `X-CSRF-Token` 请求头携带。
+- 密码使用 BCrypt（cost 10）存储；旧版“随机盐 + SHA-256”账号在登录成功后自动升级为 BCrypt，不影响已有演示数据。
+- 登录失败防护：同一用户名 + IP 连续失败 5 次锁定 10 分钟，可通过 `app.properties` 调整。
 - 宠物 ID 统一做归属校验，不能操作他人宠物。
-- 上传限制：仅 jpg/png/gif，单文件 ≤ 2MB，随机文件名保存到容器外置目录。
+- 上传限制：仅 jpg/png/gif，单文件 ≤ 2MB；同时校验文件头魔数，要求扩展名与真实图片类型一致，随机文件名保存到容器外置目录。
+- 安全响应头：`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy` 与兼容模式 CSP。
+- 金币扣减使用 `SELECT ... FOR UPDATE` 行锁，避免并发购买导致余额透支；签到通过 `(user_id, checkin_date)` 唯一键防止重复领取。
 
 ### 7.5 3D 宠物小屋
 
@@ -199,23 +208,32 @@ powershell -ExecutionPolicy Bypass -File scripts\run-tomcat.ps1
 `SettlementServiceImpl` 上的 `@Scheduled` 每 5 分钟执行一次（间隔可通过 `app.properties` 的 `pet.settle.interval.ms` 调整），首次延迟 30 秒。
 后台“立即结算”按钮与定时任务调用同一套业务逻辑，仅用于演示。
 
+### 7.8 金币与商店
+
+- 金币余额保存在 `user.coins`，新用户默认 50，所有变动写入 `coin_log`（含变动值、原因与变动后余额），方便核对与展示流水。
+- 收入来源：每日签到 +10（`daily_checkin` 表按用户和日期唯一）；喂食 / 玩耍 / 使用道具每次 +2，通过按日汇总 `coin_log` 控制每日最多 20。
+- 支出：在 `/shop` 购买上架道具，价格取 `item.price`（后台可维护，默认 30）。
+- 并发安全：扣款前对用户行执行 `SELECT ... FOR UPDATE`，余额不足直接抛出业务异常；购买成功后背包 `user_item` 不存在则新增、已存在则累加数量。
+- 页面展示：余额、签到状态、商品卡片（属性变化与价格）以及最近 10 条金币流水。
+
 ## 8. 演示路径建议
 
 1. 首页 → 注册新账号 → 自动赠送道具；
 2. 宠物种类 → 领养 → 宠物主页喂食 / 玩耍 / 使用道具；
-3. 培养日记查看变化摘要并补写备注；切换内心日记查看只读文案；
-4. 宠物主页多互动几次，观察经验条与等级变化；打开“成长”查看成就墙；
-5. 切换奶油 / 森林 / 星空小屋主题，给宠物最多选 4 件装饰、项圈和摆件，保存后观察 3D 变化与木质门牌；再打开广场里的公开宠物详情页核对展示一致；
-6. 写一篇公开心得 → 管理员登录审核 → 广场可见；
-7. 广场举报 → 管理员处理举报；
-8. 查看亲密度排行榜；
-9. 个人主页导出 HTML 记录；
-10. 管理员后台“立即结算” → 回前台查看属性下降与新的内心日记；
-11. 管理员禁用用户、上下架道具、删除宠物等后台操作。
+3. 打开顶部“商店”→ 每日签到领金币 → 购买道具 → 返回宠物主页在背包中使用；
+4. 培养日记查看变化摘要并补写备注；切换内心日记查看只读文案；
+5. 宠物主页多互动几次，观察经验条与等级变化；打开“成长”查看成就墙；
+6. 切换奶油 / 森林 / 星空小屋主题，给宠物最多选 4 件装饰、项圈和摆件，保存后观察 3D 变化与木质门牌；再打开广场里的公开宠物详情页核对展示一致；
+7. 写一篇公开心得 → 管理员登录审核 → 广场可见；
+8. 广场举报 → 管理员处理举报；
+9. 查看亲密度排行榜；
+10. 个人主页导出 HTML 记录；
+11. 管理员后台“立即结算” → 回前台查看属性下降与新的内心日记；
+12. 管理员禁用用户、调整道具价格、上下架道具、删除宠物等后台操作。
 
 ## 9. 自动化测试（JUnit 5）
 
-项目内置 39 个自动化测试，覆盖工具类与服务层核心业务。
+项目内置 51 个自动化测试，覆盖工具类与服务层核心业务。
 
 运行前需保证 MySQL 已启动，且已执行 `sql/init.sql` 初始化数据库。测试与开发共用同一个数据库，
 但每个用例都运行在事务中并在结束后自动回滚，不会污染演示数据；测试容器不启用定时结算任务。
@@ -227,13 +245,18 @@ mvn test
 
 | 测试类 | 覆盖内容 |
 | --- | --- |
-| `PasswordUtilTest` | 随机盐 + SHA-256 格式、正确/错误密码、非法存储格式 |
+| `PasswordUtilTest` | BCrypt 加密与校验、旧版“盐 + SHA-256”兼容、非法存储格式 |
+| `PasswordUpgradeTest` | 旧密码登录成功后自动升级为 BCrypt |
+| `LoginAttemptServiceTest` | 连续失败锁定、成功登录后计数清零 |
 | `StatusUtilTest` | 状态优先级、0–100 边界裁剪、动作与审核文案映射 |
 | `UserServiceTest` | 注册登录、重复用户名、密码长度、账号禁用、修改密码、注册赠礼 |
 | `PetServiceTest` | 领养默认值、3 只上限、互动成长、5 次升级、装扮 4 件上限与非法值、主题校验、排行榜只含公开宠物 |
 | `JournalServiceTest` | 公开心得审核闭环、私密隔离、驳回原因必填、修改后重新待审、越权校验 |
 | `SettlementServiceTest` | 结算属性衰减、刚互动不衰减、属性不低于 0 |
 | `AchievementServiceTest` | 首次领养与 3 种宠物成就解锁、重复刷新幂等 |
+| `EconomyServiceTest` | 签到奖励与重复签到、购买扣款与背包累加、余额不足、下架道具、互动金币每日上限 |
+| `CascadeDeleteTest` | 删除用户 / 宠物时级联清理相关数据 |
+| `UploadServiceTest` | 图片魔数校验、扩展名与真实类型一致性 |
 
-`mvn test` 会输出 `Tests run: 39, Failures: 0, Errors: 0`。
+`mvn test` 会输出 `Tests run: 51, Failures: 0, Errors: 0`。
 

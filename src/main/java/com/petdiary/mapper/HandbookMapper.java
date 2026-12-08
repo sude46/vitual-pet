@@ -10,4 +10,6 @@ public interface HandbookMapper {
     int insertIgnore(Handbook handbook);
 
     List<Handbook> findByUserAndType(@Param("userId") Long userId, @Param("handType") String handType);
+
+    int deleteByUser(Long userId);
 }

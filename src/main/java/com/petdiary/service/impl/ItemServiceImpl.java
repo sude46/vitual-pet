@@ -63,6 +63,12 @@ public class ItemServiceImpl implements ItemService {
         checkDelta(item.getHungerDelta());
         checkDelta(item.getMoodDelta());
         checkDelta(item.getHealthDelta());
+        if (item.getPrice() == null) {
+            item.setPrice(30);
+        }
+        if (item.getPrice() < 0 || item.getPrice() > 9999) {
+            throw new BizException("道具价格需在 0 到 9999 金币之间");
+        }
     }
 
     private void checkDelta(Integer value) {

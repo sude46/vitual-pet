@@ -35,6 +35,11 @@ public class CareDiaryServiceImpl implements CareDiaryService {
     }
 
     @Override
+    public CareDiary latestByPet(Long petId) {
+        return careDiaryMapper.findLatestByPet(petId);
+    }
+
+    @Override
     public void addRemark(Long id, Long userId, String remark) {
         CareDiary diary = careDiaryMapper.findById(id);
         if (diary == null) {

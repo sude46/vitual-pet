@@ -868,6 +868,8 @@
                 spawnHearts();
             }
         }
+        // 供异步互动脚本调用，避免整页刷新后丢失动画
+        el._petReaction = triggerReaction;
 
         function animate() {
             if (!running) {

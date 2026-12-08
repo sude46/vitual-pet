@@ -11,6 +11,11 @@ public interface UserMapper {
 
     User findById(Long id);
 
+    /** 行锁查询，用于金币扣款防并发。 */
+    User findByIdForUpdate(Long id);
+
+    int addCoins(@Param("id") Long id, @Param("delta") int delta);
+
     int insert(User user);
 
     int updateProfile(@Param("id") Long id, @Param("nickname") String nickname);

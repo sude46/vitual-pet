@@ -24,6 +24,10 @@
                 <label>健康变化</label>
                 <input type="number" name="healthDelta" value="0" min="-100" max="100" required>
             </div>
+            <div class="field">
+                <label>售价（金币）</label>
+                <input type="number" name="price" value="30" min="0" max="9999" required>
+            </div>
         </div>
         <div class="field">
             <label>描述</label>
@@ -41,7 +45,7 @@
     <h2>道具列表</h2>
     <table class="table">
         <thead>
-        <tr><th>ID</th><th>图片</th><th>名称</th><th>属性变化</th><th>状态</th><th>操作</th></tr>
+        <tr><th>ID</th><th>图片</th><th>名称</th><th>属性变化</th><th>售价</th><th>状态</th><th>操作</th></tr>
         </thead>
         <tbody>
         <c:forEach items="${items}" var="it">
@@ -54,6 +58,7 @@
                 </td>
                 <td><c:out value="${it.name}"/><div class="muted"><c:out value="${it.description}"/></div></td>
                 <td>饥饿 ${it.hungerDelta} / 心情 ${it.moodDelta} / 健康 ${it.healthDelta}</td>
+                <td>${empty it.price ? 30 : it.price} 金币</td>
                 <td>${it.onShelf == 1 ? '上架' : '下架'}</td>
                 <td class="actions">
                     <form method="post" action="${ctx}/admin/items/${it.id}/toggle" class="inline-form">
@@ -68,7 +73,7 @@
                 </td>
             </tr>
             <tr>
-                <td colspan="6" style="background:#fbfcff;">
+                <td colspan="7" style="background:#fbfcff;">
                     <details>
                         <summary class="muted" style="cursor:pointer;">编辑「<c:out value="${it.name}"/>」</summary>
                         <form class="form mt-16" method="post"
@@ -91,6 +96,10 @@
                                 <div class="field">
                                     <label>健康变化</label>
                                     <input type="number" name="healthDelta" value="${it.healthDelta}" min="-100" max="100" required>
+                                </div>
+                                <div class="field">
+                                    <label>售价（金币）</label>
+                                    <input type="number" name="price" value="${empty it.price ? 30 : it.price}" min="0" max="9999" required>
                                 </div>
                             </div>
                             <div class="field">

@@ -1,5 +1,6 @@
 package com.petdiary.service.impl;
 
+import com.petdiary.constant.DiaryAction;
 import com.petdiary.entity.CareDiary;
 import com.petdiary.entity.Item;
 import com.petdiary.entity.Pet;
@@ -12,7 +13,10 @@ import com.petdiary.mapper.ItemMapper;
 import com.petdiary.mapper.OwnerJournalMapper;
 import com.petdiary.mapper.PetMapper;
 import com.petdiary.mapper.PetSpeciesMapper;
+import com.petdiary.mapper.ReportMapper;
 import com.petdiary.mapper.UserItemMapper;
+import com.petdiary.model.PetCatalog;
+import com.petdiary.service.CoinService;
 import com.petdiary.service.HandbookService;
 import com.petdiary.service.PetService;
 import com.petdiary.util.StatusUtil;
@@ -33,11 +37,14 @@ public class PetServiceImpl implements PetService {
     private final InnerDiaryMapper innerDiaryMapper;
     private final OwnerJournalMapper ownerJournalMapper;
     private final HandbookService handbookService;
+    private final ReportMapper reportMapper;
+    private final CoinService coinService;
 
     public PetServiceImpl(PetMapper petMapper, PetSpeciesMapper speciesMapper, ItemMapper itemMapper,
                           UserItemMapper userItemMapper, CareDiaryMapper careDiaryMapper,
                           InnerDiaryMapper innerDiaryMapper, OwnerJournalMapper ownerJournalMapper,
-                          HandbookService handbookService) {
+                          HandbookService handbookService, ReportMapper reportMapper,
+                          CoinService coinService) {
         this.petMapper = petMapper;
         this.speciesMapper = speciesMapper;
         this.itemMapper = itemMapper;
@@ -46,6 +53,8 @@ public class PetServiceImpl implements PetService {
         this.innerDiaryMapper = innerDiaryMapper;
         this.ownerJournalMapper = ownerJournalMapper;
         this.handbookService = handbookService;
+        this.reportMapper = reportMapper;
+        this.coinService = coinService;
     }
 
     @Override
@@ -91,7 +100,7 @@ public class PetServiceImpl implements PetService {
         CareDiary diary = new CareDiary();
         diary.setPetId(pet.getId());
         diary.setUserId(userId);
-        diary.setActionType("ADOPT");
+        diary.setActionType(DiaryAction.ADOPT);
         diary.setChangeSummary("领养了" + species.getName() + "，初始属性 "
                 + species.getInitHunger() + "/" + species.getInitMood() + "/" + species.getInitHealth());
         diary.setRemark(null);
@@ -129,7 +138,8 @@ public class PetServiceImpl implements PetService {
         Pet pet = getForOwner(petId, userId);
         String summary = applyChange(pet, 15, 2, 5);
         afterInteract(pet);
-        saveCareDiary(pet, userId, "FEED", null, summary, null);
+        saveCareDiary(pet, userId, DiaryAction.FEED, null, summary, null);
+        coinService.earnForInteraction(userId);
     }
 
     @Override
@@ -138,7 +148,8 @@ public class PetServiceImpl implements PetService {
         Pet pet = getForOwner(petId, userId);
         String summary = applyChange(pet, -5, 15, -2);
         afterInteract(pet);
-        saveCareDiary(pet, userId, "PLAY", null, summary, null);
+        saveCareDiary(pet, userId, DiaryAction.PLAY, null, summary, null);
+        coinService.earnForInteraction(userId);
     }
 
     @Override
@@ -159,8 +170,9 @@ public class PetServiceImpl implements PetService {
         }
         String summary = applyChange(pet, item.getHungerDelta(), item.getMoodDelta(), item.getHealthDelta());
         afterInteract(pet);
-        saveCareDiary(pet, userId, "ITEM", itemId, item.getName() + "：" + summary, null);
+        saveCareDiary(pet, userId, DiaryAction.ITEM, itemId, item.getName() + "：" + summary, null);
         handbookService.record(userId, "ITEM", String.valueOf(itemId));
+        coinService.earnForInteraction(userId);
     }
 
     /** 应用属性变化并返回变化摘要 */
@@ -237,20 +249,13 @@ public class PetServiceImpl implements PetService {
         petMapper.updateRoomTheme(petId, theme);
     }
 
-    private static final java.util.Set<String> ACCESSORIES = java.util.Set.of(
-            "bow", "beret", "straw", "wreath", "star", "party", "halo", "earmuffs",
-            "glasses", "sunglasses", "bell", "scarf", "bowtie", "medal",
-            "cape", "wings", "backpack", "bib", "flower");
-    private static final java.util.Set<String> COLLARS = java.util.Set.of(
-            "peach", "mint", "sky", "butter", "lavender", "red");
-    private static final java.util.Set<String> PROPS = java.util.Set.of(
-            "ball", "yarn", "frame", "garland");
+    private static final java.util.Set<String> PROPS = PetCatalog.propKeys();
 
     @Override
     public void updateDress(Long petId, Long userId, String[] accessories, String collar, String[] props) {
         getForOwner(petId, userId);
         String col = collar == null ? "peach" : collar;
-        if (!COLLARS.contains(col)) {
+        if (!PetCatalog.collarKeys().contains(col)) {
             throw new BizException("项圈颜色不合法");
         }
         java.util.List<String> accList = new java.util.ArrayList<>();
@@ -264,7 +269,7 @@ public class PetServiceImpl implements PetService {
                     if (acc.isEmpty() || "none".equals(acc) || accList.contains(acc)) {
                         continue;
                     }
-                    if (!ACCESSORIES.contains(acc)) {
+                    if (!PetCatalog.accessoryKeys().contains(acc)) {
                         throw new BizException("装饰不合法");
                     }
                     accList.add(acc);
@@ -311,6 +316,7 @@ public class PetServiceImpl implements PetService {
     @Override
     @Transactional
     public void delete(Long petId) {
+        reportMapper.deleteByPetTargets(petId);
         careDiaryMapper.deleteByPet(petId);
         innerDiaryMapper.deleteByPet(petId);
         ownerJournalMapper.deleteByPet(petId);

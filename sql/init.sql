@@ -17,6 +17,8 @@ FLUSH PRIVILEGES;
 USE petdiary;
 
 -- 按外键依赖顺序清理，便于反复初始化
+DROP TABLE IF EXISTS coin_log;
+DROP TABLE IF EXISTS daily_checkin;
 DROP TABLE IF EXISTS report;
 DROP TABLE IF EXISTS handbook;
 DROP TABLE IF EXISTS inner_template;
@@ -35,10 +37,11 @@ DROP TABLE IF EXISTS `user`;
 CREATE TABLE `user` (
   id          BIGINT       NOT NULL AUTO_INCREMENT,
   username    VARCHAR(50)  NOT NULL COMMENT '登录名',
-  password    VARCHAR(128) NOT NULL COMMENT '盐$SHA-256哈希',
+  password    VARCHAR(128) NOT NULL COMMENT 'BCrypt；兼容旧版 盐$SHA-256',
   nickname    VARCHAR(50)  NOT NULL,
   role        VARCHAR(10)  NOT NULL DEFAULT 'USER' COMMENT 'USER/ADMIN',
   status      TINYINT      NOT NULL DEFAULT 1 COMMENT '1正常 0禁用',
+  coins       INT          NOT NULL DEFAULT 50 COMMENT '金币余额',
   create_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uk_username (username)
@@ -85,7 +88,9 @@ CREATE TABLE pet (
   create_time        DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   is_public          TINYINT     NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
-  KEY idx_owner (owner_id)
+  KEY idx_owner (owner_id),
+  KEY idx_public_rank (is_public, intimacy, level, exp),
+  KEY idx_public_id (is_public, id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='宠物';
 
 -- ------------------------------------------------------------
@@ -98,6 +103,7 @@ CREATE TABLE item (
   hunger_delta INT          NOT NULL DEFAULT 0 COMMENT '饥饿值变化',
   mood_delta   INT          NOT NULL DEFAULT 0 COMMENT '心情值变化',
   health_delta INT          NOT NULL DEFAULT 0 COMMENT '健康值变化',
+  price        INT          NOT NULL DEFAULT 30 COMMENT '商店售价（金币）',
   image_path   VARCHAR(255) NOT NULL DEFAULT '',
   on_shelf     TINYINT      NOT NULL DEFAULT 1 COMMENT '是否上架',
   create_time  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -150,7 +156,8 @@ CREATE TABLE owner_journal (
   PRIMARY KEY (id),
   KEY idx_user (user_id),
   KEY idx_audit (audit_status),
-  KEY idx_pet (pet_id)
+  KEY idx_pet (pet_id),
+  KEY idx_public_audit (is_public, audit_status, create_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='主人心得';
 
 -- ------------------------------------------------------------
@@ -206,7 +213,8 @@ CREATE TABLE report (
   create_time  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   handle_time  DATETIME     NULL,
   PRIMARY KEY (id),
-  KEY idx_status (status)
+  KEY idx_status (status),
+  KEY idx_target (target_type, target_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='举报';
 
 -- ------------------------------------------------------------
@@ -236,6 +244,35 @@ CREATE TABLE user_achievement (
   KEY idx_user (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户成就';
 
+-- ------------------------------------------------------------
+-- 金币流水
+-- ------------------------------------------------------------
+CREATE TABLE coin_log (
+  id            BIGINT       NOT NULL AUTO_INCREMENT,
+  user_id       BIGINT       NOT NULL,
+  delta         INT          NOT NULL COMMENT '正数收入，负数支出',
+  reason        VARCHAR(20)  NOT NULL COMMENT 'CHECKIN/INTERACT/PURCHASE',
+  ref_type      VARCHAR(20)  NULL,
+  ref_id        BIGINT       NULL,
+  balance_after INT          NOT NULL,
+  create_time   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_user_time (user_id, create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='金币流水';
+
+-- ------------------------------------------------------------
+-- 每日签到
+-- ------------------------------------------------------------
+CREATE TABLE daily_checkin (
+  id           BIGINT   NOT NULL AUTO_INCREMENT,
+  user_id      BIGINT   NOT NULL,
+  checkin_date DATE     NOT NULL,
+  reward       INT      NOT NULL DEFAULT 10,
+  create_time  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_user_date (user_id, checkin_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='每日签到';
+
 -- ============================================================
 -- 初始化数据
 -- ============================================================
@@ -260,12 +297,12 @@ INSERT INTO pet_species (name, model_key, description, init_hunger, init_mood, i
 ('银斑龙猫', 'chinchilla', '毛茸茸的龙猫，胆子很小，洗澡时会在浴沙里滚来滚去。', 80, 70, 80, 'static/img/species-chinchilla.svg', 1);
 
 -- 道具
-INSERT INTO item (name, description, hunger_delta, mood_delta, health_delta, image_path, on_shelf) VALUES
-('香脆小鱼干', '猫科宠物最爱的零食，能明显缓解饥饿。', 25, 5, 0, 'static/img/item-fish.svg', 1),
-('毛线球', '滚来滚去的毛线球，能让宠物开心很久。', -5, 25, 0, 'static/img/item-yarn.svg', 1),
-('营养膏', '补充体力的营养膏，适合身体虚弱的宠物。', 5, 0, 25, 'static/img/item-paste.svg', 1),
-('万能药剂', '全面恢复状态，答辩演示必备。', 10, 10, 20, 'static/img/item-potion.svg', 1),
-('薄荷糖', '清凉的薄荷糖，提神又解闷。', 0, 15, 5, 'static/img/item-mint.svg', 1);
+INSERT INTO item (name, description, hunger_delta, mood_delta, health_delta, price, image_path, on_shelf) VALUES
+('香脆小鱼干', '猫科宠物最爱的零食，能明显缓解饥饿。', 25, 5, 0, 20, 'static/img/item-fish.svg', 1),
+('毛线球', '滚来滚去的毛线球，能让宠物开心很久。', -5, 25, 0, 25, 'static/img/item-yarn.svg', 1),
+('营养膏', '补充体力的营养膏，适合身体虚弱的宠物。', 5, 0, 25, 35, 'static/img/item-paste.svg', 1),
+('万能药剂', '全面恢复状态，答辩演示必备。', 10, 10, 20, 50, 'static/img/item-potion.svg', 1),
+('薄荷糖', '清凉的薄荷糖，提神又解闷。', 0, 15, 5, 15, 'static/img/item-mint.svg', 1);
 
 -- 背包
 INSERT INTO user_item (user_id, item_id, quantity) VALUES

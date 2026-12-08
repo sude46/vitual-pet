@@ -2,9 +2,9 @@
 <c:set var="accCount" value="${pet.accessoryCount}"/>
 <div class="page-head">
     <div>
-        <h1><c:out value="${pet.nickname}"/> <span class="status-pill ${pet.statusCss}">${pet.statusText}</span> <span class="level-badge">Lv.${pet.level} · ${pet.levelTitle}</span></h1>
+        <h1><c:out value="${pet.nickname}"/> <span class="status-pill ${pet.statusCss}" id="petStatusPill">${pet.statusText}</span> <span class="level-badge" id="petLevelBadge">Lv.${pet.level} · ${pet.levelTitle}</span></h1>
         <div class="sub">
-            <c:out value="${pet.speciesName}"/> · 陪伴 ${pet.companionDays} 天 · 亲密度 ${pet.intimacy}
+            <c:out value="${pet.speciesName}"/> · 陪伴 ${pet.companionDays} 天 · 亲密度 <span id="petIntimacy">${pet.intimacy}</span>
             · 上次互动：${empty pet.lastInteractTime ? '暂无' : fn:replace(pet.lastInteractTime, 'T', ' ')}
         </div>
     </div>
@@ -41,18 +41,18 @@
         <div class="stats mt-16">
             <div class="stat-row">
                 <span class="label">饥饿值</span>
-                <div class="bar bar-hunger"><i style="width:${pet.hunger}%"></i></div>
-                <span class="value">${pet.hunger}</span>
+                <div class="bar bar-hunger" id="hungerBar"><i style="width:${pet.hunger}%"></i></div>
+                <span class="value" id="hungerValue">${pet.hunger}</span>
             </div>
             <div class="stat-row">
                 <span class="label">心情值</span>
-                <div class="bar bar-mood"><i style="width:${pet.mood}%"></i></div>
-                <span class="value">${pet.mood}</span>
+                <div class="bar bar-mood" id="moodBar"><i style="width:${pet.mood}%"></i></div>
+                <span class="value" id="moodValue">${pet.mood}</span>
             </div>
             <div class="stat-row">
                 <span class="label">健康值</span>
-                <div class="bar bar-health"><i style="width:${pet.health}%"></i></div>
-                <span class="value">${pet.health}</span>
+                <div class="bar bar-health" id="healthBar"><i style="width:${pet.health}%"></i></div>
+                <span class="value" id="healthValue">${pet.health}</span>
             </div>
         </div>
 
@@ -62,11 +62,11 @@
             <span class="hand-note" style="font-size:13px;">摸摸它，或喂点东西</span>
         </div>
         <div class="flex mt-8">
-            <form method="post" action="${ctx}/pet/${pet.id}/feed" class="inline-form">
+            <form method="post" action="${ctx}/pet/${pet.id}/feed" class="inline-form" data-pet-action="feed">
                 <input type="hidden" name="_csrf" value="${csrfToken}">
                 <button class="btn btn-primary" type="submit">喂食</button>
             </form>
-            <form method="post" action="${ctx}/pet/${pet.id}/play" class="inline-form">
+            <form method="post" action="${ctx}/pet/${pet.id}/play" class="inline-form" data-pet-action="play">
                 <input type="hidden" name="_csrf" value="${csrfToken}">
                 <button class="btn" type="submit">玩耍</button>
             </form>
@@ -79,7 +79,7 @@
                 <details class="fold mt-16">
                     <summary>使用道具（${fn:length(items)} 种）</summary>
                     <div class="fold-body">
-                        <form class="form" method="post" action="${ctx}/pet/${pet.id}/item">
+                        <form class="form" method="post" action="${ctx}/pet/${pet.id}/item" data-pet-action="item">
                             <input type="hidden" name="_csrf" value="${csrfToken}">
                             <div class="form-row">
                                 <div class="field">
@@ -154,46 +154,26 @@
                 <form method="post" action="${ctx}/pet/${pet.id}/dress" class="dress-form">
                     <input type="hidden" name="_csrf" value="${csrfToken}">
                     <div class="chip-list dress-accessories">
-                        <label class="chip"><input type="checkbox" name="accessory" value="bow" ${pet.hasAccessory('bow') ? 'checked' : ''}><span>蝴蝶结</span></label>
-                        <label class="chip"><input type="checkbox" name="accessory" value="beret" ${pet.hasAccessory('beret') ? 'checked' : ''}><span>贝雷帽</span></label>
-                        <label class="chip"><input type="checkbox" name="accessory" value="straw" ${pet.hasAccessory('straw') ? 'checked' : ''}><span>小草帽</span></label>
-                        <label class="chip"><input type="checkbox" name="accessory" value="wreath" ${pet.hasAccessory('wreath') ? 'checked' : ''}><span>花环</span></label>
-                        <label class="chip"><input type="checkbox" name="accessory" value="star" ${pet.hasAccessory('star') ? 'checked' : ''}><span>星星发夹</span></label>
-                        <label class="chip"><input type="checkbox" name="accessory" value="party" ${pet.hasAccessory('party') ? 'checked' : ''}><span>派对帽</span></label>
-                        <label class="chip"><input type="checkbox" name="accessory" value="halo" ${pet.hasAccessory('halo') ? 'checked' : ''}><span>光环</span></label>
-                        <label class="chip"><input type="checkbox" name="accessory" value="earmuffs" ${pet.hasAccessory('earmuffs') ? 'checked' : ''}><span>耳罩</span></label>
-                        <label class="chip"><input type="checkbox" name="accessory" value="flower" ${pet.hasAccessory('flower') ? 'checked' : ''}><span>耳边小花</span></label>
-                        <label class="chip"><input type="checkbox" name="accessory" value="glasses" ${pet.hasAccessory('glasses') ? 'checked' : ''}><span>圆框眼镜</span></label>
-                        <label class="chip"><input type="checkbox" name="accessory" value="sunglasses" ${pet.hasAccessory('sunglasses') ? 'checked' : ''}><span>墨镜</span></label>
-                        <label class="chip"><input type="checkbox" name="accessory" value="bell" ${pet.hasAccessory('bell') ? 'checked' : ''}><span>铃铛</span></label>
-                        <label class="chip"><input type="checkbox" name="accessory" value="scarf" ${pet.hasAccessory('scarf') ? 'checked' : ''}><span>围巾</span></label>
-                        <label class="chip"><input type="checkbox" name="accessory" value="bowtie" ${pet.hasAccessory('bowtie') ? 'checked' : ''}><span>领结</span></label>
-                        <label class="chip"><input type="checkbox" name="accessory" value="medal" ${pet.hasAccessory('medal') ? 'checked' : ''}><span>奖牌</span></label>
-                        <label class="chip"><input type="checkbox" name="accessory" value="cape" ${pet.hasAccessory('cape') ? 'checked' : ''}><span>披风</span></label>
-                        <label class="chip"><input type="checkbox" name="accessory" value="wings" ${pet.hasAccessory('wings') ? 'checked' : ''}><span>小翅膀</span></label>
-                        <label class="chip"><input type="checkbox" name="accessory" value="backpack" ${pet.hasAccessory('backpack') ? 'checked' : ''}><span>小书包</span></label>
-                        <label class="chip"><input type="checkbox" name="accessory" value="bib" ${pet.hasAccessory('bib') ? 'checked' : ''}><span>围兜</span></label>
+                        <c:forEach items="${catalogAccessories}" var="a">
+                            <label class="chip"><input type="checkbox" name="accessory" value="${a.key}" ${pet.hasAccessory(a.key) ? 'checked' : ''}><span><c:out value="${a.label}"/></span></label>
+                        </c:forEach>
                     </div>
                     <div class="muted" style="font-size:12px;">已选 <span id="dressCount">${accCount}</span> / 4 件</div>
 
                     <div class="dress-row mt-8">
                         <span class="dress-label">项圈</span>
                         <div class="color-list">
-                            <label class="color-chip" title="蜜桃"><input type="radio" name="collar" value="peach" ${pet.collarColor == 'peach' ? 'checked' : ''}><span class="dot dot-peach"></span></label>
-                            <label class="color-chip" title="薄荷"><input type="radio" name="collar" value="mint" ${pet.collarColor == 'mint' ? 'checked' : ''}><span class="dot dot-mint"></span></label>
-                            <label class="color-chip" title="天蓝"><input type="radio" name="collar" value="sky" ${pet.collarColor == 'sky' ? 'checked' : ''}><span class="dot dot-sky"></span></label>
-                            <label class="color-chip" title="奶油"><input type="radio" name="collar" value="butter" ${pet.collarColor == 'butter' ? 'checked' : ''}><span class="dot dot-butter"></span></label>
-                            <label class="color-chip" title="薰衣草"><input type="radio" name="collar" value="lavender" ${pet.collarColor == 'lavender' ? 'checked' : ''}><span class="dot dot-lavender"></span></label>
-                            <label class="color-chip" title="莓红"><input type="radio" name="collar" value="red" ${pet.collarColor == 'red' ? 'checked' : ''}><span class="dot dot-red"></span></label>
+                            <c:forEach items="${catalogCollars}" var="col">
+                                <label class="color-chip" title="${col.label}"><input type="radio" name="collar" value="${col.key}" ${pet.collarColor == col.key ? 'checked' : ''}><span class="dot dot-${col.key}"></span></label>
+                            </c:forEach>
                         </div>
                     </div>
                     <div class="dress-row">
                         <span class="dress-label">摆件</span>
                         <div class="chip-list">
-                            <label class="chip"><input type="checkbox" name="props" value="ball" ${fn:contains(pet.roomProps, 'ball') ? 'checked' : ''}><span>小球</span></label>
-                            <label class="chip"><input type="checkbox" name="props" value="yarn" ${fn:contains(pet.roomProps, 'yarn') ? 'checked' : ''}><span>毛线球</span></label>
-                            <label class="chip"><input type="checkbox" name="props" value="frame" ${fn:contains(pet.roomProps, 'frame') ? 'checked' : ''}><span>相框</span></label>
-                            <label class="chip"><input type="checkbox" name="props" value="garland" ${fn:contains(pet.roomProps, 'garland') ? 'checked' : ''}><span>彩旗</span></label>
+                            <c:forEach items="${catalogProps}" var="prop">
+                                <label class="chip"><input type="checkbox" name="props" value="${prop.key}" ${fn:contains(pet.roomProps, prop.key) ? 'checked' : ''}><span><c:out value="${prop.label}"/></span></label>
+                            </c:forEach>
                         </div>
                     </div>
                     <button class="btn btn-primary btn-small" type="submit">保存装扮</button>
@@ -376,4 +356,5 @@
     refresh(null);
 })();
 </script>
+<script src="${ctx}/static/js/pet-actions.js" defer></script>
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>

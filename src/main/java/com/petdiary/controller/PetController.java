@@ -10,6 +10,7 @@ import com.petdiary.service.PetService;
 import com.petdiary.util.PageResult;
 import com.petdiary.util.WebUtil;
 import com.petdiary.entity.CareDiary;
+import com.petdiary.model.PetCatalog;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
@@ -75,6 +76,9 @@ public class PetController {
         model.addAttribute("innerPage", innerDiaryService.pageByPet(id, page, PAGE_SIZE));
         model.addAttribute("journals", journalService.mineByPet(user.getId(), id));
         model.addAttribute("items", itemService.userItems(user.getId()));
+        model.addAttribute("catalogAccessories", PetCatalog.ACCESSORIES);
+        model.addAttribute("catalogCollars", PetCatalog.COLLARS);
+        model.addAttribute("catalogProps", PetCatalog.PROPS);
         return "pet/detail";
     }
 

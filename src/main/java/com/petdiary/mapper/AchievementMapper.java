@@ -24,4 +24,6 @@ public interface AchievementMapper {
     int countApprovedJournals(@Param("userId") Long userId);
 
     int countSpecies(@Param("userId") Long userId);
+
+    int deleteByUser(Long userId);
 }

@@ -36,4 +36,8 @@
         WHERE h.user_id = #{userId} AND h.hand_type = #{handType}
         ORDER BY h.first_time DESC, h.id DESC
     </select>
+
+    <delete id="deleteByUser">
+        DELETE FROM handbook WHERE user_id = #{userId}
+    </delete>
 </mapper>

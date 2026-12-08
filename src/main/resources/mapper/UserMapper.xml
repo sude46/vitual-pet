@@ -10,6 +10,7 @@
         <result property="nickname" column="nickname"/>
         <result property="role" column="role"/>
         <result property="status" column="status"/>
+        <result property="coins" column="coins"/>
         <result property="createTime" column="create_time"/>
     </resultMap>
 
@@ -20,6 +21,14 @@
     <select id="findById" resultMap="BaseMap">
         SELECT * FROM `user` WHERE id = #{id}
     </select>
+
+    <select id="findByIdForUpdate" resultMap="BaseMap">
+        SELECT * FROM `user` WHERE id = #{id} FOR UPDATE
+    </select>
+
+    <update id="addCoins">
+        UPDATE `user` SET coins = coins + #{delta} WHERE id = #{id}
+    </update>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO `user` (username, password, nickname, role, status)

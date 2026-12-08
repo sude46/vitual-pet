@@ -30,6 +30,10 @@
         VALUES (#{userId}, #{achievementId})
     </insert>
 
+    <delete id="deleteByUser">
+        DELETE FROM user_achievement WHERE user_id = #{userId}
+    </delete>
+
     <select id="countPets" resultType="int">
         SELECT COUNT(*) FROM pet WHERE owner_id = #{userId}
     </select>

@@ -62,4 +62,26 @@
             handle_time = NOW()
         WHERE id = #{id}
     </update>
+
+    <delete id="deleteByReporter">
+        DELETE FROM report WHERE reporter_id = #{reporterId}
+    </delete>
+
+    <!-- 删除某个用户名下的宠物/心得所关联的举报 -->
+    <delete id="deleteByUserTargets">
+        DELETE FROM report
+        WHERE (target_type = 'PET' AND target_id IN (SELECT id FROM pet WHERE owner_id = #{userId}))
+           OR (target_type = 'JOURNAL' AND target_id IN (SELECT id FROM owner_journal WHERE user_id = #{userId}))
+    </delete>
+
+    <delete id="deleteByTarget">
+        DELETE FROM report WHERE target_type = #{targetType} AND target_id = #{targetId}
+    </delete>
+
+    <!-- 删除某只宠物及其全部心得所关联的举报 -->
+    <delete id="deleteByPetTargets">
+        DELETE FROM report
+        WHERE (target_type = 'PET' AND target_id = #{petId})
+           OR (target_type = 'JOURNAL' AND target_id IN (SELECT id FROM owner_journal WHERE pet_id = #{petId}))
+    </delete>
 </mapper>

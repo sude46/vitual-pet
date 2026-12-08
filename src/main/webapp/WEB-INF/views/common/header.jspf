@@ -9,6 +9,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" content="${csrfToken}">
     <title>${empty pageTitle ? '虚拟宠物养成与日记系统' : pageTitle}</title>
     <link rel="stylesheet" href="${ctx}/static/css/style.css">
 </head>
@@ -31,6 +32,7 @@
             <a class="${fn:startsWith(cur, '/ranking') ? 'active' : ''}" href="${ctx}/ranking">排行榜</a>
             <c:if test="${not empty me}">
                 <a class="${fn:startsWith(cur, '/pet') ? 'active' : ''}" href="${ctx}/pet/list">我的宠物</a>
+                <a class="${fn:startsWith(cur, '/shop') ? 'active' : ''}" href="${ctx}/shop">商店</a>
                 <a class="${fn:startsWith(cur, '/species') ? 'active' : ''}" href="${ctx}/species">宠物种类</a>
                 <a class="${fn:startsWith(cur, '/achievements') ? 'active' : ''}" href="${ctx}/achievements">成长</a>
                 <a class="${fn:startsWith(cur, '/journal') ? 'active' : ''}" href="${ctx}/journal/list">主人心得</a>

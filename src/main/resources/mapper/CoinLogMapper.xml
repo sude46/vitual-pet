@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petdiary.mapper.CoinLogMapper">
+
+    <resultMap id="Map" type="CoinLog">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="delta" column="delta"/>
+        <result property="reason" column="reason"/>
+        <result property="refType" column="ref_type"/>
+        <result property="refId" column="ref_id"/>
+        <result property="balanceAfter" column="balance_after"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO coin_log (user_id, delta, reason, ref_type, ref_id, balance_after)
+        VALUES (#{userId}, #{delta}, #{reason}, #{refType}, #{refId}, #{balanceAfter})
+    </insert>
+
+    <select id="sumToday" resultType="int">
+        SELECT COALESCE(SUM(delta), 0)
+        FROM coin_log
+        WHERE user_id = #{userId} AND reason = #{reason} AND DATE(create_time) = CURDATE()
+    </select>
+
+    <select id="findByUser" resultMap="Map">
+        SELECT * FROM coin_log
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC, id DESC
+        LIMIT #{limit}
+    </select>
+</mapper>

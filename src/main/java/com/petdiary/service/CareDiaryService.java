@@ -12,6 +12,8 @@ public interface CareDiaryService {
 
     List<CareDiary> listByDate(Long petId, LocalDate date);
 
+    CareDiary latestByPet(Long petId);
+
     void addRemark(Long id, Long userId, String remark);
 
     PageResult<CareDiary> pageAll(int page, int size);
